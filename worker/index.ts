@@ -1,3 +1,4 @@
+import { handleAccounts } from './conubia-accounts';
 import { handlePlanner } from './conubia-planner';
 import { Buffer } from 'node:buffer';
 import { HitKissRoom, WeddingState, type AppEnv } from './state';
@@ -263,6 +264,7 @@ export default {
   async fetch(request: Request, env: AppEnv): Promise<Response> {
     const url = new URL(request.url);
     try {
+      if (url.pathname.startsWith('/api/conubia/account')) return await handleAccounts(request, env, url);
       if (url.pathname.startsWith('/api/conubia/')) return await handlePlanner(request, env, url);
       if (url.pathname.startsWith('/api/eclat/')) return await handleEclat(request, env, url);
       if (url.pathname.startsWith('/api/')) return await handleApi(request, env, url);
