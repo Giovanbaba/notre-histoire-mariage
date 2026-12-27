@@ -72,6 +72,25 @@ export async function handleAccounts(request: Request, env: any, url: URL) {
     const account: any = accountObject ? await accountObject.json() : null;
     if (!account || account.changedAt && session.issuedAt < account.changedAt) return reply({ error: 'Reconnectez-vous.' }, 401);
     if (path === '' && request.method === 'GET') return reply({ email: session.email });
+    if (path === '/preview') {
+      const pointerKey = 'conubia-accounts/preview-links/' + session.accountId + '.json';
+      const pointerObject = await bucket.get(pointerKey);
+      const pointer: any = pointerObject ? await pointerObject.json() : null;
+      if (request.method === 'GET') return reply({ url: pointer ? url.origin + '/api/conubia/public/' + pointer.id : null });
+      if (request.method === 'POST') {
+        const body = await readBody(request);
+        if (typeof body.html !== 'string' || body.html.length > 11000000 || !body.html.startsWith('<!doctype html>')) return reply({ error: 'Aperçu invalide ou trop volumineux.' }, 400);
+        const id = pointer?.id || randomKey();
+        await bucket.put('conubia-accounts/previews/' + id + '.json', JSON.stringify({ html: body.html, updatedAt: Date.now() }));
+        await bucket.put(pointerKey, JSON.stringify({ id }));
+        return reply({ url: url.origin + '/api/conubia/public/' + id });
+      }
+      if (request.method === 'DELETE') {
+        if (pointer) await bucket.delete('conubia-accounts/previews/' + pointer.id + '.json');
+        await bucket.delete(pointerKey);
+        return reply({ ok: true });
+      }
+    }
     if (path === '/project') {
       const key = 'conubia-accounts/projects/' + session.accountId + '.json';
       if (request.method === 'GET') {

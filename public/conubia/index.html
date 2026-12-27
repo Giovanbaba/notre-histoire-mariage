@@ -255,7 +255,7 @@ async function openAccount() {
  openDialog('Votre compte Conubia', '<div class="dialog-body">Chargement…</div>');
  try {
   const account = await accountRequest('');
-  openDialog('Votre projet en ligne', `<div class="dialog-body"><p>Connecté avec ${esc(account.email)}</p><p>Enregistrez votre site pour le retrouver sur un autre appareil. Rechargez la version en ligne avant de modifier un projet déjà sauvegardé.</p><div class="row"><button onclick="saveCloudProject()">Sauvegarder ce site en ligne</button><button onclick="loadCloudProject()">Charger mon site en ligne</button><button onclick="logoutAccount()">Se déconnecter</button></div><p id="cloudStatus" role="status"></p></div>`);
+  openDialog('Votre projet en ligne', `<div class="dialog-body"><p>Connecté avec ${esc(account.email)}</p><p>Enregistrez votre site pour le retrouver sur un autre appareil. Rechargez la version en ligne avant de modifier un projet déjà sauvegardé.</p><div class="row"><button onclick="saveCloudProject()">Sauvegarder ce site en ligne</button><button onclick="loadCloudProject()">Charger mon site en ligne</button><button onclick="openSharePreview()">Partager une démonstration</button><button onclick="logoutAccount()">Se déconnecter</button></div><p id="cloudStatus" role="status"></p></div>`);
  } catch {
   accountForm('login');
  }
@@ -292,6 +292,39 @@ async function loadCloudProject(){
   $('restoreCloud').onclick=()=>{change(()=>{state=restored;selected=state.blocks[0]?.id},'Site chargé depuis le compte');cloudVersion=remote.version;$('editorDialog').close();enterStudio()};
  }catch(error){if($('cloudStatus'))$('cloudStatus').textContent=error.message;else notify(error.message)}
 }
+
+async function openSharePreview() {
+ try {
+  const result = await accountRequest('/preview');
+  showSharePreview(result.url);
+ } catch (error) { notify(error.message); }
+}
+function showSharePreview(url) {
+ openDialog('Montrer votre création', `<div class="dialog-body"><p>Créez un lien privé pour présenter une version figée de votre site. Toute personne disposant du lien pourra la consulter. Les formulaires et jeux s’utilisent depuis leurs espaces dédiés.</p>${url?`<label for="sharePreviewLink">Lien de démonstration</label><input id="sharePreviewLink" readonly value="${esc(url)}"><p><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Voir la démonstration</a></p>`:''}<div class="row"><button class="primary" onclick="createSharePreview()">${url?'Mettre à jour la démonstration':'Créer le lien de démonstration'}</button>${url?'<button onclick="revokeSharePreview()">Désactiver le lien</button>':''}</div><p id="sharePreviewStatus" role="status"></p></div>`);
+}
+async function createSharePreview() {
+ $('sharePreviewStatus').textContent = 'Préparation…';
+ try {
+  const original = preview;
+  let content;
+  try { preview = true; content = siteContent(); } finally { preview = original; }
+  const host = document.createElement('div');
+  host.innerHTML = `<div class="site" data-template="${esc(state.template)}" style="${siteStyle()}">${content}</div>`;
+  host.querySelectorAll('script,iframe,form,input,textarea,select,.block-label').forEach(node=>node.remove());
+  host.querySelectorAll('*').forEach(node=>{
+   [...node.attributes].filter(attribute=>attribute.name.startsWith('on')||['contenteditable','tabindex','draggable'].includes(attribute.name)).forEach(attribute=>node.removeAttribute(attribute.name));
+   if(node.tagName==='BUTTON'){const text=document.createElement('span');text.className=node.className;text.textContent=node.textContent;node.replaceWith(text)}
+  });
+  const styles=[...document.querySelectorAll('style')].map(style=>style.textContent).join('\n');
+  const html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(state.event.names)+' · Démonstration Conubia</title><style>'+styles+'</style><style>body{margin:0;background:#f4f5f2;overflow:auto!important}.site{max-width:1100px;margin:auto}.preview-notice{text-align:center;padding:12px;background:#233e35;color:white;font:14px system-ui}.block{cursor:default}</style></head><body><div class="preview-notice">Démonstration · '+esc(state.event.names)+'</div>'+host.innerHTML+'</body></html>';
+  const result=await accountRequest('/preview','POST',{html});
+  showSharePreview(result.url);
+ } catch(error) {$('sharePreviewStatus').textContent=error.message}
+}
+async function revokeSharePreview(){
+ try {await accountRequest('/preview','DELETE');showSharePreview(null)}catch(error){$('sharePreviewStatus').textContent=error.message}
+}
+
 async function logoutAccount(){await accountRequest('/logout','POST',{});cloudVersion=undefined;accountForm('login')}
 
 function openPlanner(tab='guests'){if(exported){alert('Utilisez le lien d’invitation ou le QR code transmis par les mariés. Cet atelier est réservé à la préparation du site.');return}localStorage.setItem('conubia-planner-context',JSON.stringify({...state.event,bg:state.bg,text:state.text,accent:state.accent,theme:state.template}));$('moduleTitle').textContent='L’atelier des mariés';$('moduleFrame').removeAttribute('srcdoc');$('moduleFrame').src='/conubia/atelier/?tab='+encodeURIComponent(tab);$('moduleFrame').allow='microphone; camera';if(!$('moduleDialog').open)$('moduleDialog').showModal()}
