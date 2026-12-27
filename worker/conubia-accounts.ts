@@ -1,3 +1,4 @@
+import { handleCommerce } from './conubia-commerce';
 const encoder = new TextEncoder();
 const randomKey = () => Array.from(crypto.getRandomValues(new Uint8Array(32)), byte => byte.toString(16).padStart(2, '0')).join('');
 async function digest(value: string) {
@@ -72,6 +73,7 @@ export async function handleAccounts(request: Request, env: any, url: URL) {
     const account: any = accountObject ? await accountObject.json() : null;
     if (!account || account.changedAt && session.issuedAt < account.changedAt) return reply({ error: 'Reconnectez-vous.' }, 401);
     if (path === '' && request.method === 'GET') return reply({ email: session.email });
+    if (path === '/checkout' || path === '/checkout/confirm') return await handleCommerce(request, env, url, session);
     if (path === '/preview') {
       const pointerKey = 'conubia-accounts/preview-links/' + session.accountId + '.json';
       const pointerObject = await bucket.get(pointerKey);

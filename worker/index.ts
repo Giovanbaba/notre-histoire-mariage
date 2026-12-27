@@ -1,3 +1,4 @@
+import { handleStripeWebhook } from './conubia-commerce';
 import { serveConubiaPreview } from './conubia-preview';
 import { handleAccounts } from './conubia-accounts';
 import { handlePlanner } from './conubia-planner';
@@ -265,6 +266,8 @@ export default {
   async fetch(request: Request, env: AppEnv): Promise<Response> {
     const url = new URL(request.url);
     try {
+      if (url.pathname === '/api/conubia/stripe-webhook') return await handleStripeWebhook(request, env);
+      if (url.pathname.startsWith('/api/conubia/published/')) return await serveConubiaPreview(request, env, url);
       if (url.pathname.startsWith('/api/conubia/public/')) return await serveConubiaPreview(request, env, url);
       if (url.pathname.startsWith('/api/conubia/account')) return await handleAccounts(request, env, url);
       if (url.pathname.startsWith('/api/conubia/')) return await handlePlanner(request, env, url);

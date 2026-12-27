@@ -255,7 +255,7 @@ async function openAccount() {
  openDialog('Votre compte Conubia', '<div class="dialog-body">Chargement…</div>');
  try {
   const account = await accountRequest('');
-  openDialog('Votre projet en ligne', `<div class="dialog-body"><p>Connecté avec ${esc(account.email)}</p><p>Enregistrez votre site pour le retrouver sur un autre appareil. Rechargez la version en ligne avant de modifier un projet déjà sauvegardé.</p><div class="row"><button onclick="saveCloudProject()">Sauvegarder ce site en ligne</button><button onclick="loadCloudProject()">Charger mon site en ligne</button><button onclick="openSharePreview()">Partager une démonstration</button><button onclick="logoutAccount()">Se déconnecter</button></div><p id="cloudStatus" role="status"></p></div>`);
+  openDialog('Votre projet en ligne', `<div class="dialog-body"><p>Connecté avec ${esc(account.email)}</p><p>Enregistrez votre site pour le retrouver sur un autre appareil. Rechargez la version en ligne avant de modifier un projet déjà sauvegardé.</p><div class="row"><button onclick="saveCloudProject()">Sauvegarder ce site en ligne</button><button onclick="loadCloudProject()">Charger mon site en ligne</button><button onclick="openSharePreview()">Partager une démonstration</button><button onclick="openCheckout()">Publication et paiement</button><button onclick="logoutAccount()">Se déconnecter</button></div><p id="cloudStatus" role="status"></p></div>`);
  } catch {
   accountForm('login');
  }
@@ -323,6 +323,23 @@ async function createSharePreview() {
 }
 async function revokeSharePreview(){
  try {await accountRequest('/preview','DELETE');showSharePreview(null)}catch(error){$('sharePreviewStatus').textContent=error.message}
+}
+
+
+async function openCheckout(){
+ try{
+  const status=await accountRequest('/checkout');
+  openDialog('Publication de votre site',`<div class="dialog-body">${status.paid?`<p>Votre paiement est confirmé. Publication jusqu’au ${new Date(status.expiresAt).toLocaleDateString('fr-BE')}.</p><a href="${esc(status.publicationUrl)}" target="_blank" rel="noopener noreferrer">Voir le site publié</a>`:`<h3>Conubia Essentiel · 29 €</h3><p>Publication de votre création pendant 12 mois. Préparez et vérifiez la démonstration avant de continuer.</p><p>${status.ready?'Le paiement se poursuit sur la page sécurisée Stripe.':'Les ventes sont en préparation. Le paiement sera disponible après activation du service.'}</p><button class="primary" ${status.ready?'':'disabled'} onclick="startCheckout()">Continuer vers le paiement</button>`}<button onclick="confirmCheckout()">Vérifier mon paiement</button><p id="checkoutStatus" role="status"></p></div>`);
+ }catch(error){notify(error.message)}
+}
+async function startCheckout(){
+ try{const result=await accountRequest('/checkout','POST',{});const destination=new URL(result.url);if(destination.protocol!=='https:'||destination.hostname!=='checkout.stripe.com')throw Error('Adresse de paiement invalide.');location.assign(destination.href)}catch(error){$('checkoutStatus').textContent=error.message}
+}
+async function confirmCheckout(){
+ try{const result=await accountRequest('/checkout/confirm','POST',{});if(result.paid)await openCheckout();else $('checkoutStatus').textContent='Le paiement n’est pas encore confirmé. Vous pouvez vérifier à nouveau.'}catch(error){$('checkoutStatus').textContent=error.message}
+}
+if(new URLSearchParams(location.search).get('payment')==='success'){
+ openAccount().then(()=>{if($('cloudStatus'))openCheckout()});
 }
 
 async function logoutAccount(){await accountRequest('/logout','POST',{});cloudVersion=undefined;accountForm('login')}

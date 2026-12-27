@@ -1,0 +1,87 @@
+const price = 2900;
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+async function readObject(bucket: any, key: string) {
+  const object = await bucket.get(key);
+  return object ? await object.json() : null;
+}
+async function stripeRequest(env: any, path: string, method = 'GET', body?: URLSearchParams, idempotency?: string) {
+  const response = await fetch('https://api.stripe.com/v1' + path, { method, headers: { Authorization: 'Bearer ' + env.CONUBIA_STRIPE_SECRET, ...(body ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}), ...(idempotency ? { 'Idempotency-Key': idempotency } : {}) }, body });
+  const result: any = await response.json();
+  if (!response.ok) throw Error('Le service de paiement est momentanément indisponible.');
+  return result;
+}
+export function commerceReady(env: any) {
+  return env.CONUBIA_SALES_ENABLED === 'true' && Boolean(env.CONUBIA_STRIPE_SECRET && env.CONUBIA_STRIPE_WEBHOOK_SECRET && env.CONUBIA_TERMS_URL);
+}
+export async function activateOrder(session: any, env: any) {
+  const accountId = session.client_reference_id;
+  if (!/^[a-f0-9]{64}$/.test(accountId || '') || session.payment_status !== 'paid' || session.currency !== 'eur' || session.amount_total !== price || session.metadata?.product !== 'conubia-essential-v1') return false;
+  const bucket = env.WEDDING_BUCKET;
+  const order = await readObject(bucket, 'conubia-accounts/checkout/' + accountId + '.json');
+  if (!order || !/^[a-f0-9]{64}$/.test(order.publicationId || '') || order.sessionId !== session.id) return false;
+  const entitlementKey = 'conubia-accounts/entitlements/' + accountId + '.json';
+  const entitlement = await readObject(bucket, entitlementKey);
+  const paidAt = (session.created || Math.floor(Date.now()/1000)) * 1000;
+  const expiresAt = entitlement?.expiresAt || paidAt + 365 * 86400000;
+  const publicationId = entitlement?.publicationId || order.publicationId;
+  await bucket.put(entitlementKey, JSON.stringify({ sessionId: session.id, publicationId, expiresAt, paidAt }));
+  // The pending snapshot was captured before Checkout. Webhook retries reproduce the same publication.
+  const pending = await readObject(bucket, 'conubia-accounts/pending-publication/' + accountId + '.json');
+  const existing = await readObject(bucket, 'conubia-accounts/published/' + publicationId + '.json');
+  if (pending && !existing) await bucket.put('conubia-accounts/published/' + publicationId + '.json', JSON.stringify({ html: pending.html, expiresAt }));
+  return true;
+}
+export async function handleCommerce(request: Request, env: any, url: URL, account: any) {
+  const bucket = env.WEDDING_BUCKET;
+  const entitlement = await readObject(bucket, 'conubia-accounts/entitlements/' + account.accountId + '.json');
+  const publicationUrl = entitlement ? url.origin + '/api/conubia/published/' + entitlement.publicationId : null;
+  if (request.method === 'GET') return json({ ready: commerceReady(env), amount: price, currency: 'eur', paid: Boolean(entitlement && entitlement.expiresAt > Date.now()), expiresAt: entitlement?.expiresAt, publicationUrl });
+  if (request.method === 'POST' && url.pathname.endsWith('/confirm')) {
+    if (!env.CONUBIA_STRIPE_SECRET) return json({ error: 'Paiement non configuré.' }, 503);
+    const order = await readObject(bucket, 'conubia-accounts/checkout/' + account.accountId + '.json');
+    if (!order) return json({ error: 'Aucun paiement en cours.' }, 404);
+    const session = await stripeRequest(env, '/checkout/sessions/' + encodeURIComponent(order.sessionId));
+    return json({ paid: await activateOrder(session, env) });
+  }
+  if (!commerceReady(env)) return json({ error: 'Les ventes ne sont pas encore ouvertes. Votre démonstration reste disponible.' }, 503);
+  if (request.method === 'POST') {
+    if (entitlement && entitlement.expiresAt > Date.now()) return json({ error: 'Votre site est déjà activé.' }, 409);
+    const pointer = await readObject(bucket, 'conubia-accounts/preview-links/' + account.accountId + '.json');
+    const snapshot = pointer ? await readObject(bucket, 'conubia-accounts/previews/' + pointer.id + '.json') : null;
+    if (!snapshot) return json({ error: 'Créez et vérifiez une démonstration avant le paiement.' }, 400);
+    const previous = await readObject(bucket, 'conubia-accounts/checkout/' + account.accountId + '.json');
+    if (previous) {
+      const existing = await stripeRequest(env, '/checkout/sessions/' + encodeURIComponent(previous.sessionId));
+      if (existing.status === 'open' && existing.url) return json({ url: existing.url });
+      if (await activateOrder(existing, env)) return json({ error: 'Votre paiement est déjà confirmé. Actualisez le statut.' }, 409);
+    }
+    await bucket.put('conubia-accounts/pending-publication/' + account.accountId + '.json', JSON.stringify({ html: snapshot.html }));
+    const params = new URLSearchParams({ mode: 'payment', client_reference_id: account.accountId, customer_email: account.email, 'metadata[product]': 'conubia-essential-v1', 'line_items[0][price_data][currency]': 'eur', 'line_items[0][price_data][unit_amount]': String(price), 'line_items[0][price_data][product_data][name]': 'Conubia Essentiel — publication 12 mois', 'line_items[0][quantity]': '1', 'consent_collection[terms_of_service]': 'required', success_url: url.origin + '/conubia/?payment=success#studio', cancel_url: url.origin + '/conubia/?payment=cancel#studio' });
+    const checkout = await stripeRequest(env, '/checkout/sessions', 'POST', params, 'conubia-' + account.accountId + '-' + (previous?.sessionId || 'first'));
+    await bucket.put('conubia-accounts/checkout/' + account.accountId + '.json', JSON.stringify({ sessionId: checkout.id, publicationId: Array.from(crypto.getRandomValues(new Uint8Array(32)), byte=>byte.toString(16).padStart(2,'0')).join('') }));
+    return json({ url: checkout.url });
+  }
+  return json({ error: 'Méthode refusée.' }, 405);
+}
+export async function handleStripeWebhook(request: Request, env: any) {
+  if (request.method !== 'POST' || !env.CONUBIA_STRIPE_WEBHOOK_SECRET) return json({ error: 'Indisponible' }, 503);
+  const body = await request.text();
+  if (body.length > 1000000) return json({ error: 'Trop volumineux' }, 413);
+  const signature = request.headers.get('stripe-signature') || '';
+  const timestamp = signature.match(/(?:^|,)t=(\d+)/)?.[1];
+  const signatures = [...signature.matchAll(/(?:^|,)v1=([a-f0-9]{64})/g)].map(match=>match[1]);
+  if (!timestamp || Math.abs(Date.now()/1000 - Number(timestamp)) > 300) return json({ error: 'Signature invalide' }, 400);
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', encoder.encode(env.CONUBIA_STRIPE_WEBHOOK_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+  let valid = false;
+  for (const candidate of signatures) {
+    const bytes = Uint8Array.from(candidate.match(/../g)!, pair=>parseInt(pair,16));
+    if (await crypto.subtle.verify('HMAC', key, bytes, encoder.encode(timestamp + '.' + body))) valid = true;
+  }
+  if (!valid) return json({ error: 'Signature invalide' }, 400);
+  try {
+    const event = JSON.parse(body);
+    if (['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(event.type)) await activateOrder(event.data.object, env);
+    return json({ received: true });
+  } catch { return json({ error: 'Échec du traitement, réessayez.' }, 500); }
+}
