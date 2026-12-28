@@ -25,6 +25,7 @@ try{
  assert.equal((await request(legal.handleLegalRequest,'/api/conubia/legal/requests',{method:'POST',origin:'https://other.invalid',body:{}})).status,403);
  assert.equal((await request(legal.handleLegalRequest,'/api/conubia/legal/requests',{method:'POST',body:{kind:'withdrawal',email:'fixture@example.invalid',message:'Décision',version:original.version}})).status,400);
  const accepted=await request(legal.handleLegalRequest,'/api/conubia/legal/requests',{method:'POST',body:{kind:'withdrawal',name:'Test',email:'fixture@example.invalid',reference:'ORDER-TEST',message:'Je me rétracte.',version:original.version}});
+ assert.equal((await request(legal.handleLegalRequest,'/api/conubia/legal/requests',{method:'POST',body:{kind:'withdrawal',name:'Test',email:'fixture@example.invalid',reference:'',message:'Je souhaite me rétracter ; recherchez le contrat avec mes coordonnées.',version:original.version}})).status,201,'an unknown order reference must not obstruct withdrawal');
  assert.equal(accepted.status,201);assert.equal(accepted.body.receipt.message,'Je me rétracte.');assert.equal(accepted.body.receipt.delivery,'download-only');assert.ok(accepted.body.receipt.createdAt);
  assert.equal((await request(legal.handleLegalRequest,'/api/conubia/legal/requests')).status,405,'requests cannot be listed publicly');
  assert.equal((await legal.listLegalRequests(env,{accountId:'ordinary-client'},new URL('https://test.invalid/'))).status,403);

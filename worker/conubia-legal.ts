@@ -22,7 +22,7 @@ export async function handleLegalRequest(request: Request, env: any, url: URL) {
  try {
   const raw=await request.text(); if(new TextEncoder().encode(raw).length>8192)return json({error:'Demande trop volumineuse.'},413);
   const b=JSON.parse(raw),kind=clean(b.kind,30),email=clean(b.email,254),name=clean(b.name,120),reference=clean(b.reference,180),message=clean(b.message,3000);
-  if(!kinds.has(kind)||!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!message||b.version!==LEGAL_VERSION||kind==='withdrawal'&&(!name||!reference))return json({error:'Vérifiez votre e-mail, la demande et, pour une rétractation, votre nom et la référence du contrat.'},400);
+  if(!kinds.has(kind)||!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!message||b.version!==LEGAL_VERSION||kind==='withdrawal'&&!name)return json({error:'Vérifiez votre e-mail, la demande et, pour une rétractation, votre nom. La référence du contrat peut être recherchée à partir des informations fournies.'},400);
   const ip=request.headers.get('cf-connecting-ip')||'unknown';
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ip+':'+Math.floor(Date.now()/86400000)))),x=>x.toString(16).padStart(2,'0')).join('');
   const key='conubia-legal/limits/'+hash+'.json',old=await env.WEDDING_BUCKET.get(key),limit=old?await old.json():{count:0};
