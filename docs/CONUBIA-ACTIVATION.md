@@ -31,3 +31,9 @@ Voir docs/CONUBIA-LANCEMENT.md pour les textes, formats, limites et prérequis. 
 ## Vérifications du changement commercial
 
 `node tests/conubia-marketing.test.mjs` vérifie le catalogue client/serveur, les seuils du conseil de format et la sélection. `node tests/conubia-commerce.test.mjs` compile le module avec esbuild et vérifie les trois prix imposés par le serveur, les droits et le verrou d’ouverture. Le second test requiert esbuild (fourni par la chaîne Vite). Ces tests ne remplacent pas la recette visuelle ni la recette de vente complète.
+
+## Cadre juridique (2026-12-28.1, projet)
+
+Centre légal : /conubia/legal/. Voir docs/CONUBIA-CONFORMITE.md. Le serveur requiert en plus une identité validée, des processus de confirmation durable et de conservation déclarés prêts, puis CONUBIA_LEGAL_READY=true. Tous restent fermés par défaut. L’acceptation des CGV ne vaut pas demande de démarrage anticipé ni renonciation globale. Le seul début proposé par le code actuel attend 14 jours ; la publication préparée n’est accessible qu’à partir de sa date startsAt. Le processus d’annulation/remboursement et la confirmation durable doivent encore être terminés.
+
+Vérifier avec node tests/conubia-legal.test.mjs et node tests/conubia-commerce.test.mjs. L’identité validée utilisée dans ces tests est un objet fictif chargé uniquement dans le bundle de test, jamais dans le catalogue public.

@@ -1,3 +1,4 @@
+import { LEGAL_VERSION, listLegalRequests } from './conubia-legal';
 import { handleCommerce } from './conubia-commerce';
 const encoder = new TextEncoder();
 const randomKey = () => Array.from(crypto.getRandomValues(new Uint8Array(32)), byte => byte.toString(16).padStart(2, '0')).join('');
@@ -49,10 +50,11 @@ export async function handleAccounts(request: Request, env: any, url: URL) {
       let account: any = old ? await old.json() : null;
       let recoveryCode: string | undefined;
       if (path === '/register') {
+        if(body.termsAccepted!==true||body.legalVersion!==LEGAL_VERSION)return reply({error:'Acceptez les conditions d’utilisation en vigueur après les avoir consultées.'},400);
         if (account) return reply({ error: 'Création impossible. Essayez la connexion ou la récupération.' }, 409);
         recoveryCode = randomKey();
         const salt = randomKey();
-        account = { email, salt, hash: await passwordHash(password, salt), recoveryHash: await digest(recoveryCode), createdAt: Date.now() };
+        account = { email, legal: {termsVersion:LEGAL_VERSION,termsAcceptedAt:new Date().toISOString(),privacyNoticeVersion:LEGAL_VERSION}, salt, hash: await passwordHash(password, salt), recoveryHash: await digest(recoveryCode), createdAt: Date.now() };
         const created = await bucket.put(accountKey, JSON.stringify(account), { onlyIf: { etagDoesNotMatch: '*' } });
         if (!created) return reply({ error: 'Ce compte existe déjà.' }, 409);
       } else if (path === '/recover') {
@@ -72,6 +74,7 @@ export async function handleAccounts(request: Request, env: any, url: URL) {
     const accountObject = await bucket.get('conubia-accounts/users/' + session.accountId);
     const account: any = accountObject ? await accountObject.json() : null;
     if (!account || account.changedAt && session.issuedAt < account.changedAt) return reply({ error: 'Reconnectez-vous.' }, 401);
+    if (path === '/legal-requests' && request.method === 'GET') return await listLegalRequests(env,session,url);
     if (path === '' && request.method === 'GET') return reply({ email: session.email });
     if (path === '/checkout' || path === '/checkout/confirm') return await handleCommerce(request, env, url, session);
     if (path === '/preview') {

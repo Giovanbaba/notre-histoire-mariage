@@ -1,3 +1,4 @@
+import { legalCommerceReady, LEGAL_VERSION } from './conubia-legal';
 import catalogue from '../public/conubia/offres.json';
 const plans = catalogue.plans;
 const product = catalogue.version;
@@ -14,7 +15,7 @@ async function stripeRequest(env: any, path: string, method = 'GET', body?: URLS
   return result;
 }
 export function commerceReady(env: any) {
-  return env.CONUBIA_PRODUCT_READY === 'true' && env.CONUBIA_SALES_ENABLED === 'true' && Boolean(env.CONUBIA_STRIPE_SECRET && env.CONUBIA_STRIPE_WEBHOOK_SECRET && env.CONUBIA_TERMS_URL);
+  return legalCommerceReady(env) && env.CONUBIA_PRODUCT_READY === 'true' && env.CONUBIA_SALES_ENABLED === 'true' && Boolean(env.CONUBIA_STRIPE_SECRET && env.CONUBIA_STRIPE_WEBHOOK_SECRET && env.CONUBIA_TERMS_URL);
 }
 export async function activateOrder(session: any, env: any) {
   const accountId = session.client_reference_id;
@@ -25,21 +26,24 @@ export async function activateOrder(session: any, env: any) {
   if (!order || !/^[a-f0-9]{64}$/.test(order.publicationId || '') || order.sessionId !== session.id || order.planId !== plan.id) return false;
   const entitlementKey = 'conubia-accounts/entitlements/' + accountId + '.json';
   const entitlement = await readObject(bucket, entitlementKey);
-  const paidAt = (session.created || Math.floor(Date.now()/1000)) * 1000;
+  const paidAt = entitlement?.paidAt || Date.now();
   const expiresAt = entitlement?.expiresAt || paidAt + 365 * 86400000;
   const publicationId = entitlement?.publicationId || order.publicationId;
-  await bucket.put(entitlementKey, JSON.stringify({ sessionId: session.id, publicationId, expiresAt, paidAt, planId: plan.id, amount: plan.amount, capacity: { photos: plan.photos, videoBytes: plan.videoGB * 1000000000, audioBytes: plan.audioGB * 1000000000 } }));
+  const pendingLegal = await readObject(bucket, 'conubia-accounts/pending-publication/' + accountId + '.json');
+  if(pendingLegal?.legal?.version!==LEGAL_VERSION||!pendingLegal?.legal?.termsAcceptedAt||pendingLegal?.legal?.serviceStart!=='after-withdrawal-window'||session.metadata?.legalVersion!==LEGAL_VERSION)return false;
+  const serviceStartsAt = paidAt + 14 * 86400000;
+  await bucket.put(entitlementKey, JSON.stringify({ sessionId: session.id, publicationId, expiresAt, paidAt, planId: plan.id, amount: plan.amount, serviceStartsAt, legalVersion: pendingLegal?.legal?.version || null, capacity: { photos: plan.photos, videoBytes: plan.videoGB * 1000000000, audioBytes: plan.audioGB * 1000000000 } }));
   // The pending snapshot was captured before Checkout. Webhook retries reproduce the same publication.
   const pending = await readObject(bucket, 'conubia-accounts/pending-publication/' + accountId + '.json');
   const existing = await readObject(bucket, 'conubia-accounts/published/' + publicationId + '.json');
-  if (pending && !existing) await bucket.put('conubia-accounts/published/' + publicationId + '.json', JSON.stringify({ html: pending.html, expiresAt }));
+  if (pending && !existing) await bucket.put('conubia-accounts/published/' + publicationId + '.json', JSON.stringify({ html: pending.html, expiresAt, startsAt:serviceStartsAt }));
   return true;
 }
 export async function handleCommerce(request: Request, env: any, url: URL, account: any) {
   const bucket = env.WEDDING_BUCKET;
   const entitlement = await readObject(bucket, 'conubia-accounts/entitlements/' + account.accountId + '.json');
   const publicationUrl = entitlement ? url.origin + '/api/conubia/published/' + entitlement.publicationId : null;
-  if (request.method === 'GET') return json({ ready: commerceReady(env), amount: basePrice, currency: 'eur', plans, productVersion: product, paid: Boolean(entitlement && entitlement.expiresAt > Date.now()), expiresAt: entitlement?.expiresAt, publicationUrl });
+  if (request.method === 'GET') return json({ ready: commerceReady(env), amount: basePrice, currency: 'eur', plans, productVersion: product, paid: Boolean(entitlement && entitlement.expiresAt > Date.now()), expiresAt: entitlement?.expiresAt, serviceStartsAt: entitlement?.serviceStartsAt, legalVersion:LEGAL_VERSION, publicationUrl });
   if (request.method === 'POST' && url.pathname.endsWith('/confirm')) {
     if (!env.CONUBIA_STRIPE_SECRET) return json({ error: 'Paiement non configuré.' }, 503);
     const order = await readObject(bucket, 'conubia-accounts/checkout/' + account.accountId + '.json');
@@ -51,6 +55,9 @@ export async function handleCommerce(request: Request, env: any, url: URL, accou
   if (request.method === 'POST') {
     let input: any;
     try { input = await request.json(); } catch { return json({ error: 'Choisissez un format valide.' }, 400); }
+    if(input?.termsAccepted!==true||input?.legalVersion!==LEGAL_VERSION)return json({error:'Consultez et acceptez la version en vigueur des conditions de vente.'},400);
+    // Early-service consent must remain separate from CGV acceptance.
+    if(input?.serviceStart!=='after-withdrawal-window')return json({error:'Le démarrage anticipé nécessite encore la confirmation contractuelle sur support durable. Il n’est pas ouvert.'},400);
     const plan = plans.find(plan=>plan.id===input?.planId);
     if (!plan) return json({ error: 'Format inconnu.' }, 400);
     if (entitlement && entitlement.expiresAt > Date.now()) return json({ error: 'Votre site est déjà activé.' }, 409);
@@ -66,8 +73,8 @@ export async function handleCommerce(request: Request, env: any, url: URL, accou
       }
       if (await activateOrder(existing, env)) return json({ error: 'Votre paiement est déjà confirmé. Actualisez le statut.' }, 409);
     }
-    await bucket.put('conubia-accounts/pending-publication/' + account.accountId + '.json', JSON.stringify({ html: snapshot.html }));
-    const params = new URLSearchParams({ mode: 'payment', client_reference_id: account.accountId, customer_email: account.email, 'metadata[product]': product, 'metadata[planId]': plan.id, 'line_items[0][price_data][currency]': 'eur', 'line_items[0][price_data][unit_amount]': String(plan.amount), 'line_items[0][price_data][product_data][name]': 'Conubia '+plan.name+' — mariage complet, format '+plan.format, 'line_items[0][quantity]': '1', 'consent_collection[terms_of_service]': 'required', success_url: url.origin + '/conubia/?payment=success#studio', cancel_url: url.origin + '/conubia/?payment=cancel#studio' });
+    await bucket.put('conubia-accounts/pending-publication/' + account.accountId + '.json', JSON.stringify({ html: snapshot.html, legal: {version:LEGAL_VERSION,termsAcceptedAt:new Date().toISOString(),serviceStart:input.serviceStart} }));
+    const params = new URLSearchParams({ mode: 'payment', client_reference_id: account.accountId, customer_email: account.email, 'metadata[product]': product, 'metadata[planId]': plan.id, 'metadata[legalVersion]': LEGAL_VERSION, 'line_items[0][price_data][currency]': 'eur', 'line_items[0][price_data][unit_amount]': String(plan.amount), 'line_items[0][price_data][product_data][name]': 'Conubia '+plan.name+' — mariage complet, format '+plan.format, 'line_items[0][quantity]': '1', 'consent_collection[terms_of_service]': 'required', success_url: url.origin + '/conubia/?payment=success#studio', cancel_url: url.origin + '/conubia/?payment=cancel#studio' });
     const checkout = await stripeRequest(env, '/checkout/sessions', 'POST', params, 'conubia-' + account.accountId + '-' + product + '-' + plan.id + '-' + (previous?.sessionId || 'first'));
     await bucket.put('conubia-accounts/checkout/' + account.accountId + '.json', JSON.stringify({ sessionId: checkout.id, planId: plan.id, publicationId: Array.from(crypto.getRandomValues(new Uint8Array(32)), byte=>byte.toString(16).padStart(2,'0')).join('') }));
     return json({ url: checkout.url });

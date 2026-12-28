@@ -1,3 +1,4 @@
+import { LEGAL_VERSION } from './conubia-legal';
 // Isolated Conubia RSVP records. Never reads or modifies the existing wedding data.
 const reply=(v:unknown,status=200)=>new Response(JSON.stringify(v),{status,headers:{'content-type':'application/json','cache-control':'no-store','referrer-policy':'no-referrer'}});
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
@@ -50,11 +51,13 @@ export async function handlePlanner(r:Request,env:any,url:URL){
   const edit=txt(b.editToken,100);if(!/^[a-f0-9]{64}$/.test(edit))return reply({error:'Clé de réponse manquante'},400);
   const key=base+'responses/'+b.id+'.json',old=await bucket.get(key),eh=await hash(edit);if(old){const prev:any=await old.json();if(prev.editHash!==eh&&!admin)return reply({error:'Cette réponse ne vous appartient pas'},403)}
   if(!['yes','no'].includes(b.attending))return reply({error:'Choisissez votre présence'},400);
-  const people=b.attending==='yes'&&Array.isArray(b.people)?b.people.slice(0,30).map((p:any)=>({name:txt(p.name,80),kind:p.kind==='child'?'child':'adult',allergies:txt(p.allergies,300)})):[];
+  if(b.attending==='yes'&&Array.isArray(b.people)&&b.people.slice(0,30).some((p:any)=>txt(p.allergies,300)&&(!(p.healthConsent===true)||!['self','legal-representative','authorized-adult'].includes(p.healthConsentRole)||p.kind==='child'&&p.healthConsentRole!=='legal-representative'||b.privacyVersion!==LEGAL_VERSION)))return reply({error:'Pour chaque besoin de repas renseigné, l’accord explicite et la qualité du déclarant sont requis. Vous pouvez laisser le champ vide.'},400);
+  const people=b.attending==='yes'&&Array.isArray(b.people)?b.people.slice(0,30).map((p:any)=>({name:txt(p.name,80),kind:p.kind==='child'?'child':'adult',allergies:txt(p.allergies,300),healthConsent:!!txt(p.allergies,300)&&p.healthConsent===true,healthConsentRole:txt(p.allergies,300)?p.healthConsentRole:null,healthConsentAt:txt(p.allergies,300)?new Date().toISOString():null,healthNoticeVersion:txt(p.allergies,300)?LEGAL_VERSION:null})):[];
   if(!txt(b.family)||b.attending==='yes'&&(!people.length||people.some((p:any)=>!p.name)))return reply({error:'Complétez le nom de famille et chaque invité'},400);
   if(b.consent!==true)return reply({error:'Votre accord pour transmettre ces informations est requis'},400);
-  const data={id:b.id,family:txt(b.family,100),attending:b.attending,people,note:txt(b.note,500),updatedAt:Date.now(),editHash:eh};await bucket.put(key,JSON.stringify(data));return reply({ok:true});
+  const data={id:b.id,family:txt(b.family,100),attending:b.attending,people,note:txt(b.note,500),updatedAt:Date.now(),noticeVersion:LEGAL_VERSION,responseAcknowledgedAt:new Date().toISOString(),editHash:eh};await bucket.put(key,JSON.stringify(data));return reply({ok:true});
  }
  return reply({error:'Action non disponible'},405);
  }catch{return reply({error:'Impossible de traiter cette demande. Vérifiez les champs et réessayez.'},400)}
 }
+

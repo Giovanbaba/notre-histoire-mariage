@@ -1,0 +1,8 @@
+{
+  "version": "2026-12-28.1",
+  "status": "draft",
+  "seller": {"name": null, "legalForm": null, "address": null, "enterpriseNumber": null, "vatNumber": null, "vatStatus": null, "email": null, "phone": null},
+  "contactEnabled": false,
+  "transactionalEmailReady": false,
+  "retentionAutomationReady": false
+}
