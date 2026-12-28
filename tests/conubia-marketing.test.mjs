@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+const html=await readFile(new URL('../public/conubia/index.html',import.meta.url),'utf8');
+const catalog=JSON.parse(await readFile(new URL('../public/conubia/offres.json',import.meta.url),'utf8'));
+const embedded=JSON.parse(html.match(/const CONUBIA_CATALOG=([^\n]+);\nconst \$=/)[1]);
+assert.deepEqual(embedded,catalog,'client catalogue must match server catalogue');
+assert.equal(/option payante|OPTION PAYANTE|29 €/.test(html),false);
+const nodes={pricingCards:{innerHTML:''},estimatePhotos:{value:'150'},estimateVideos:{value:'2'},capacityAdvice:{textContent:''}};
+const saved=new Map();let studioOpened=false;
+const context=vm.createContext({CONUBIA_CATALOG:catalog,$:id=>nodes[id],localStorage:{getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)},Intl,Number,esc:String,enterStudio:()=>studioOpened=true,notify:()=>{}});
+const functions=html.slice(html.indexOf('function selectedPlan()'),html.indexOf('function homePreview('));
+vm.runInContext(functions,context);
+vm.runInContext('renderPricing()',context);
+assert.equal((nodes.pricingCards.innerHTML.match(/<article /g)||[]).length,3);
+assert.equal((nodes.pricingCards.innerHTML.match(/Toutes les fonctionnalités/g)||[]).length,3);
+for(const [photos,videos,expected] of [['150','2','Essentiel'],['151','2','Signature'],['1000','10','Signature'],['1001','10','Grand Oui'],['3000','30','Grand Oui'],['3001','30','dépasse'],['150','31','dépasse'],['-1','2','positives'],['','2','positives']]){
+ nodes.estimatePhotos.value=photos;nodes.estimateVideos.value=videos;
+ vm.runInContext('recommendCapacity()',context);
+ assert.ok(nodes.capacityAdvice.textContent.includes(expected),nodes.capacityAdvice.textContent);
+}
+vm.runInContext("chooseCapacity('signature')",context);
+assert.equal(studioOpened,true);
+assert.equal(vm.runInContext('selectedPlan().id',context),'signature');
+vm.runInContext("chooseCapacity('fake')",context);
+assert.equal(vm.runInContext('selectedPlan().id',context),'signature');
+assert.ok(html.includes('Notre recommandation'));
+assert.equal(/le plus vendu|le plus choisi|plus populaire/i.test(html),false,'no fabricated sales claims');
+assert.ok(html.includes('achats seront ouverts après validation'));
+console.log('PASS client/server catalogue parity; all three formats complete; estimator thresholds; selection; no obsolete paid options or invented popularity.');

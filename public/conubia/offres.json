@@ -1,0 +1,15 @@
+{
+  "version": "conubia-capacity-v2",
+  "currency": "eur",
+  "status": "preview",
+  "retentionMonthsAfterWedding": 12,
+  "maxLeadMonths": 24,
+  "photoMaxBytes": 15000000,
+  "videoMaxBytes": 500000000,
+  "audioMaxBytes": 10000000,
+  "plans": [
+    {"id":"essentiel","name":"Essentiel","format":"S","amount":9900,"photos":150,"videoGB":2,"audioGB":0.25,"description":"Votre mariage, toutes les expériences incluses.","recommended":false},
+    {"id":"signature","name":"Signature","format":"M","amount":12900,"photos":1000,"videoGB":10,"audioGB":0.5,"description":"Plus de place pour les regards de vos proches.","recommended":true},
+    {"id":"grand-oui","name":"Grand Oui","format":"L","amount":15900,"photos":3000,"videoGB":30,"audioGB":1,"description":"Un grand album pour une grande fête.","recommended":false}
+  ]
+}
