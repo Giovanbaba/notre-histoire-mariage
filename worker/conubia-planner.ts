@@ -1,4 +1,4 @@
-import playlistBase from '../public/conubia/playlist-base.json';
+import {initialPlaylist} from '../shared/conubia-answers';
 import {accountSession,rateLimit} from './conubia-session';
 import {mailReady,sendConubiaMail} from './conubia-mail';
 import { LEGAL_VERSION } from './conubia-legal';
@@ -16,7 +16,7 @@ export async function handlePlanner(r:Request,env:any,url:URL){
  if(url.pathname==='/api/conubia/events'&&r.method==='POST'){
   const creator=await accountSession(r,env);if(!creator)return reply({error:'Connectez-vous avec une adresse e-mail confirmée pour créer un mariage.',verificationRequired:true},401);
   const b=eventData(await input(r));if(!b.names||!b.date)return reply({error:'Prénoms et date requis.'},400);
-  const id=crypto.randomUUID(),admin=token(),guest=token();await bucket.put(prefix+id+'/event.json',JSON.stringify({...b,ownerAccountId:creator.accountId,adminHash:await hash(admin),guestHash:await hash(guest),createdAt:Date.now()}));await bucket.put('conubia-accounts/memberships/'+creator.accountId+'/'+id+'.json',JSON.stringify({eventId:id,role:'owner'}));await bucket.put(prefix+id+'/playlist.json',JSON.stringify({songs:playlistBase,updatedAt:Date.now()}));return reply({id,admin,guest});
+  const id=crypto.randomUUID(),admin=token(),guest=token();await bucket.put(prefix+id+'/event.json',JSON.stringify({...b,ownerAccountId:creator.accountId,adminHash:await hash(admin),guestHash:await hash(guest),createdAt:Date.now()}));await bucket.put('conubia-accounts/memberships/'+creator.accountId+'/'+id+'.json',JSON.stringify({eventId:id,role:'owner'}));await bucket.put(prefix+id+'/playlist.json',JSON.stringify({songs:initialPlaylist(),updatedAt:Date.now()}));return reply({id,admin,guest});
  }
  const m=url.pathname.match(/^\/api\/conubia\/events\/([a-f0-9-]{36})(?:\/(responses|households))?(?:\/([a-f0-9-]{36})\/(send|rotate|revoke))?$/);if(!m)return reply({error:'Adresse inconnue'},404);
  const base=prefix+m[1]+'/',o=await bucket.get(base+'event.json');if(!o)return reply({error:'Invitation introuvable'},404);const e:any=await o.json();const auth=r.headers.get('authorization')?.replace(/^Bearer /,'')||'';const digest=await hash(auth);let member:any=null;const viewer=await accountSession(r,env);if(e.ownerAccountId&&viewer){const v=await bucket.get(base+'members/'+viewer.accountId+'.json');if(v){const row=await v.json();if(row.status==='active')member=row}}

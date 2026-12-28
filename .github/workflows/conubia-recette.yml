@@ -1,10 +1,10 @@
 name: Conubia isolated launch checks
 on:
   pull_request:
-    paths: ['worker/**', 'public/conubia/**', 'tests/conubia*', 'tests/helpers/**', 'package.json', '.github/workflows/conubia-recette.yml']
+    paths: ['worker/**', 'shared/**', 'scripts/build-conubia-answers.mjs', 'public/conubia/**', 'tests/conubia*', 'tests/helpers/**', 'package.json', '.github/workflows/conubia-recette.yml']
   push:
     branches: [main, conubia/launch-readiness]
-    paths: ['worker/**', 'public/conubia/**', 'tests/conubia*', 'tests/helpers/**', 'package.json', '.github/workflows/conubia-recette.yml']
+    paths: ['worker/**', 'shared/**', 'scripts/build-conubia-answers.mjs', 'public/conubia/**', 'tests/conubia*', 'tests/helpers/**', 'package.json', '.github/workflows/conubia-recette.yml']
   workflow_dispatch:
 permissions:
   contents: read

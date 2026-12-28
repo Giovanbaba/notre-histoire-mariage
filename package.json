@@ -5,13 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "npm run build:conubia-answers && tsc -b && vite build",
     "start": "node server-wrapper.js",
     "preview": "vite preview",
     "test:e2e": "playwright test",
     "test:e2e:report": "playwright show-report",
-    "test:conubia": "node tests/conubia-auth.test.mjs && node tests/conubia-spaces.test.mjs && node tests/conubia-legal.test.mjs && node tests/conubia-commerce.test.mjs && node tests/conubia-marketing.test.mjs && node tests/conubia-csv.test.mjs",
-    "test:conubia:browser": "node tests/conubia-browser.mjs"
+    "test:conubia": "node tests/conubia-auth.test.mjs && node tests/conubia-spaces.test.mjs && node tests/conubia-legal.test.mjs && node tests/conubia-commerce.test.mjs && node tests/conubia-marketing.test.mjs && node tests/conubia-csv.test.mjs && node tests/conubia-answers.test.mjs",
+    "test:conubia:browser": "node tests/conubia-browser.mjs",
+    "build:conubia-answers": "node scripts/build-conubia-answers.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.864.0",

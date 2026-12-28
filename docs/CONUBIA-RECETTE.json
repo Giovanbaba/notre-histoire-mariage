@@ -363,17 +363,18 @@
     {
       "id": "playlist",
       "name": "Playlist et Spotify",
-      "status": "EN COURS",
+      "status": "VALIDÉ A+B EN LOCAL",
       "A": {
-        "status": "PARTIAL",
+        "status": "PASS",
         "evidence": [
-          "tests/conubia-spaces.test.mjs: 34 metadata rows, aliases, conflict"
+          "tests/conubia-answers.test.mjs: all supplied songs/aliases/years; typos and wrong answers; metadata changes; server authorization; shared URL",
+          "tests/conubia-spaces.test.mjs: alias persistence and optimistic concurrency"
         ]
       },
       "B": {
-        "status": "PARTIAL",
+        "status": "PASS",
         "evidence": [
-          "tests/conubia-browser.mjs: saved alias visible to DJ"
+          "tests/conubia-browser.mjs: tests in both editors, artist change and rule reset, review, Spotify URL preserved and visible to DJ"
         ]
       },
       "C": {
@@ -381,7 +382,7 @@
         "evidence": []
       },
       "blockers": [
-        "Spotify non configuré ; aucune playlist créée chez le fournisseur."
+        "Playlist réelle, droits de partage et concordance des morceaux à vérifier. Le parcours manuel ne nécessite plus une application Spotify API."
       ]
     },
     {
@@ -425,7 +426,7 @@
         "evidence": []
       },
       "blockers": [
-        "Salle multi-comptes Conubia non raccordée à la playlist partagée."
+        "Règles et simulateur préparés ; le contrôle serveur est un aperçu sans score. Salle, manche courante, score serveur et reconnexion multi-appareils non raccordés."
       ]
     },
     {
@@ -629,5 +630,6 @@
   ],
   "candidateDeployment": "NOT_DEPLOYED",
   "productionConfigEvidence": "GitHub Actions 52368264731 / configuration 161977465004: no mail transport/from, no Google credentials, no Worker Spotify client; WEDDING_BUCKET present",
-  "candidateBuildEvidence": "GitHub Actions 52370577424: full build, Worker bundle, server suites and nine local-fixture browser flows PASS for f153f091e182620f5fd7b529e14a541774b2e9e5"
+  "candidateBuildEvidence": "GitHub Actions 52370577424: full build, Worker bundle, server suites and nine local-fixture browser flows PASS for f153f091e182620f5fd7b529e14a541774b2e9e5",
+  "answerRulesUpdate": "2026-12-29: shared matcher, bounded typos, stale-rule reset, review invalidation, manual Spotify URL saved per wedding. See CONUBIA-HIT-KISS-REPONSES.md."
 }

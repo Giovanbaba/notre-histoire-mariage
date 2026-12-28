@@ -113,15 +113,15 @@ Sortie : texte et audio réels persistés ; tests automatisés avec fichiers syn
 
 7.1 Charger la liste de titres existante fournie dans le projet ; ne pas inventer une autre playlist présentée comme celle du mariage initial.
 7.2 Ajouter, retirer, trier et sauvegarder les métadonnées ; aucune génération ni récupération de morceaux protégés pour l’essai.
-7.3 Connexion Spotify officielle, autorisations minimales, refus, retour erroné, session expirée et déconnexion.
-7.4 Créer/modifier la playlist dans le compte réellement autorisé, confirmer son identité et ses liens ; ne pas qualifier un JSON local de playlist Spotify créée.
+7.3 Lancement : playlist dédiée par mariage créée et modifiée dans Spotify. Enregistrer son lien dans Conubia et vérifier son accès depuis le compte du DJ. La création automatique par API est reportée et ne bloque plus ce parcours manuel.
+7.4 Vérifier concordance des morceaux, versions et ordre avec les réponses du jeu ; le lien seul ne synchronise pas les deux listes. Appliquer le moteur commun, les variantes connues, la tolérance contrôlée et la réinitialisation des règles après changement d’artiste/titre. Voir CONUBIA-HIT-KISS-REPONSES.md.
 7.5 Droits et abonnements du service tiers clairement distincts de Conubia ; ne pas contourner les règles de lecture/SDK.
 7.6 DJ invité et vérifié : entrer dans son espace depuis un navigateur neuf, voir uniquement les mariages assignés et lancer l’animation.
 7.7 Jeu multi-appareils : rejoindre, démarrer, répondre, arrêter, changer de titre et afficher les résultats ; état de salle partagé et séparation entre mariages.
 7.8 Réponses acceptées et variantes de noms/artistes : casse, accents, espaces, fautes autorisées et aliases définis par les mariés ; pas de correction incontrôlée produisant de faux points.
 7.9 Reconnexion pendant une manche, deux DJs, action non autorisée, modification de score et suppression de l’accès.
 
-Sortie : playlist présente chez le fournisseur, DJ autonome et manche complète à plusieurs comptes. OAuth non configuré = blocage explicite.
+Sortie : playlist présente chez le fournisseur, DJ autonome et manche complète à plusieurs comptes. Pour le parcours manuel, aucun OAuth Spotify n’est requis ; l’accès réel à la playlist et sa concordance restent à tester.
 
 ## 8. Menus, invitations imprimées et gazette
 

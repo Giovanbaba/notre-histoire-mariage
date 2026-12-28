@@ -1,4 +1,4 @@
-import playlistBase from '../public/conubia/playlist-base.json';
+import {initialPlaylist,prepareSong,preparePlaylist,checkSongAnswer,readyForGame,spotifyPlaylistURL} from '../shared/conubia-answers';
 import {accountSession,digest,randomKey,rateLimit} from './conubia-session';
 import {mailReady,sendConubiaMail} from './conubia-mail';
 const json=(v:any,status=200)=>Response.json(v,{status,headers:{'Cache-Control':'no-store','Referrer-Policy':'no-referrer'}});
@@ -24,11 +24,11 @@ export async function handleSpaces(request:Request,env:any,url:URL){
    if(!await rateLimit(env,'create-space',session.accountId,5,3600000))return json({error:'Limite de création atteinte. Réessayez plus tard.'},429);
    const b=await body(request),names=txt(b.names),date=txt(b.date,10);if(!names||!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(Date.parse(date+'T12:00:00Z')))return json({error:'Prénoms et date valides requis.'},400);
    const id=crypto.randomUUID(),admin=randomKey(),guest=randomKey(),event={names,date,place:txt(b.place),message:txt(b.message,1500),bg:'#faf8f1',text:'#233e35',accent:'#233e35',theme:'editorial',ownerAccountId:session.accountId,adminHash:await digest(admin),guestHash:await digest(guest),createdAt:Date.now()};
-   await bucket.put(base(id)+'event.json',JSON.stringify(event),{onlyIf:{etagDoesNotMatch:'*'}});await bucket.put(index(session.accountId,id),JSON.stringify({eventId:id,role:'owner'}));await bucket.put(base(id)+'playlist.json',JSON.stringify({songs:playlistBase,updatedAt:Date.now()}));return json({id,admin,guest},201);
+   await bucket.put(base(id)+'event.json',JSON.stringify(event),{onlyIf:{etagDoesNotMatch:'*'}});await bucket.put(index(session.accountId,id),JSON.stringify({eventId:id,role:'owner'}));await bucket.put(base(id)+'playlist.json',JSON.stringify({songs:initialPlaylist(),updatedAt:Date.now()}));return json({id,admin,guest},201);
   }
   return json({error:'Méthode refusée.'},405);
  }
- const match=url.pathname.match(/^\/api\/conubia\/spaces\/([a-f0-9-]{36})(?:\/(members|accept|playlist))?(?:\/([a-f0-9]{64}))?$/);if(!match)return json({error:'Adresse inconnue.'},404);const id=match[1];
+ const match=url.pathname.match(/^\/api\/conubia\/spaces\/([a-f0-9-]{36})(?:\/(members|accept|playlist|playlist-check))?(?:\/([a-f0-9]{64}))?$/);if(!match)return json({error:'Adresse inconnue.'},404);const id=match[1];
  if(match[2]==='accept'&&request.method==='POST'){
   const b=await body(request),item=await read(bucket,base(id)+'members/'+session.accountId+'.json');if(!item||item.data.email!==session.email||item.data.status!=='pending'||item.data.expiresAt<=Date.now()||await digest(txt(b.token,64))!==item.data.inviteHash)return json({error:'Invitation invalide, expirée ou adressée à un autre compte.'},403);
   const next={...item.data,status:'active',acceptedAt:Date.now()};delete next.inviteHash;const saved=await bucket.put(base(id)+'members/'+session.accountId+'.json',JSON.stringify(next),{onlyIf:{etagMatches:item.object.etag}});if(!saved)return json({error:'Cette invitation a déjà été utilisée ou modifiée.'},409);
@@ -51,16 +51,26 @@ export async function handleSpaces(request:Request,env:any,url:URL){
    return json({created:true,link,accountId,delivery},201);
   }
  }
- if(match[2]==='playlist'){
+ if(match[2]==='playlist'||match[2]==='playlist-check'){
   if(!['owner','coorganizer','dj'].includes(access.role))return json({error:'Accès playlist refusé.'},403);
   const key=base(id)+'playlist.json',row=await read(bucket,key);
-  if(request.method==='GET')return json({songs:row?.data.songs||[],version:row?.object.etag||null,canEdit:access.role!=='dj'});
+  const previous=preparePlaylist(row?.data.songs||[]);
+  if(match[2]==='playlist-check'){
+   if(request.method!=='POST')return json({error:'Méthode refusée.'},405);
+   const input=await body(request),song=previous.find(s=>s.id===String(input.songId));if(!song)return json({error:'Morceau introuvable.'},404);
+   return json({results:checkSongAnswer(song,{title:input.title,artist:input.artist,year:input.year}),ready:readyForGame(song),previewOnly:true});
+  }
+  if(request.method==='GET')return json({songs:previous,playlistURL:row?.data.playlistURL||'',pendingReview:previous.filter(s=>!readyForGame(s)).length,version:row?.object.etag||null,canEdit:access.role!=='dj'});
   if(request.method==='PUT'){
    if(access.role==='dj')return json({error:'Les mariés gardent la gestion des titres et réponses.'},403);
    const b=await body(request);if(!Array.isArray(b.songs)||b.songs.length>300)return json({error:'Liste limitée à 300 titres.'},400);
-   const songs=b.songs.map((s:any)=>({title:txt(s.title,200),artists:Array.isArray(s.artists)?s.artists.slice(0,20).map((v:any)=>txt(v,150)).filter(Boolean):[],titleAliases:Array.isArray(s.titleAliases)?s.titleAliases.slice(0,20).map((v:any)=>txt(v,200)).filter(Boolean):[],artistAliases:Array.isArray(s.artistAliases)?s.artistAliases.slice(0,20).map((v:any)=>txt(v,150)).filter(Boolean):[],years:Array.isArray(s.years)?s.years.slice(0,10).map((v:any)=>txt(String(v),4)).filter((v:string)=>/^\d{4}$/.test(v)):[],spotify:txt(s.spotify,180)}));
+   const oldSongs=new Map(previous.map(s=>[String(s.id),s]));
+   const songs=b.songs.map((s:any,i:number)=>prepareSong(s,i,oldSongs.get(String(s.id||'legacy-'+(i+1)))));
+   if(new Set(songs.map((s:any)=>s.id)).size!==songs.length)return json({error:'Deux morceaux utilisent le même identifiant. Rechargez la sélection.'},400);
    if(songs.some((s:any)=>!s.title))return json({error:'Chaque titre doit être nommé.'},400);
-   const saved=await bucket.put(key,JSON.stringify({songs,updatedAt:Date.now()}),{onlyIf:b.version?{etagMatches:b.version}:{etagDoesNotMatch:'*'}});if(!saved)return json({error:'La playlist a changé ailleurs. Rechargez-la avant de sauvegarder.'},409);return json({saved:true,version:saved.etag});
+   if(songs.some((s:any)=>s.years.some((year:string)=>!/^\d{4}$/.test(year))))return json({error:'Chaque année doit contenir quatre chiffres, par exemple 1983.'},400);
+   let playlistURL;try{playlistURL=spotifyPlaylistURL(b.playlistURL===undefined?row?.data.playlistURL:b.playlistURL)}catch(error){return json({error:(error as Error).message},400)}
+   const saved=await bucket.put(key,JSON.stringify({songs,playlistURL,updatedAt:Date.now()}),{onlyIf:b.version?{etagMatches:b.version}:{etagDoesNotMatch:'*'}});if(!saved)return json({error:'La playlist a changé ailleurs. Rechargez-la avant de sauvegarder.'},409);return json({saved:true,songs,playlistURL,pendingReview:songs.filter((s:any)=>!readyForGame(s)).length,version:saved.etag});
   }
  }
  return json({error:'Action non disponible.'},405);

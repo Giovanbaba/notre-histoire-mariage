@@ -6,6 +6,8 @@ Les ventes restent fermées. Cette version candidate prépare l’identification
 
 Le plan exhaustif et les critères de fin sont dans [CONUBIA-PLAN-LANCEMENT.md](CONUBIA-PLAN-LANCEMENT.md). Le registre [CONUBIA-RECETTE.json](CONUBIA-RECETTE.json) distingue technique, parcours et conditions réelles. Un échec ou une absence de configuration ne devient jamais une réussite par répétition du test.
 
+La mise à jour du 29 décembre ajoute le moteur commun de réponses, la gestion des changements d’artiste/titre et le lien Spotify partagé. Le détail et les limites sont dans [CONUBIA-HIT-KISS-REPONSES.md](CONUBIA-HIT-KISS-REPONSES.md). La version reste en préparation.
+
 ## Résultats obtenus
 
 | Contrôle | Résultat et limite |
@@ -16,7 +18,7 @@ Le plan exhaustif et les critères de fin sont dans [CONUBIA-PLAN-LANCEMENT.md](
 | Invitations et présences | Création depuis l’atelier, envoi au transport simulé, connexion de l’invité sur interface mobile, réponse adulte/enfant, rechargement et bilan 2/1/1/0 vérifiés. |
 | Export CSV et limites | Accents/guillemets, protection des cellules interprétables comme formules et refus des réponses de plus de 30 personnes testés. |
 | Doublons | Une même adresse normalisée ne peut pas écraser l’invitation d’un foyer existant ; deux créations simultanées sont départagées côté serveur. |
-| Playlist | 34 métadonnées fournies dans le projet, variantes conservées, modification par les mariés, conflit de sauvegarde refusé et consultation DJ testée. Ce n’est pas une création de playlist Spotify. |
+| Playlist | 34 métadonnées fournies dans le projet, variantes conservées, modification par les mariés, conflit de sauvegarde refusé et consultation DJ testée. Le lien Spotify peut maintenant être sauvegardé avec la sélection et ouvert par le DJ. La création dans Spotify reste manuelle. |
 | Menu et gazette | Modification, aperçu, accents et conservation locale après rechargement testés. Impression finale et transfert entre appareils non validés. |
 | Audio | Capture synthétique, arrêt et lecture locale dans Chromium. Le fichier reste local : le livre d’or partagé n’est pas validé. |
 | Vintage | Caméra synthétique, prise de vue, confirmation, compteur 1/24 et arrêt de la caméra testés. Les photos de la démo restent dans l’onglet. |
@@ -34,7 +36,7 @@ Le Client ID Spotify peut aussi être saisi dans l’atelier actuel ; cette poss
 ## Ordre de réalisation restant
 
 1. Raccorder un expéditeur existant sans souscrire une offre payante ; vérifier le domaine et les limites. Configurer les secrets dans l’hébergeur, jamais dans le dépôt. Déployer la version candidate en préproduction puis tester confirmation et invitations dans les deux boîtes autorisées.
-2. Enregistrer/configurer Google et Spotify pour les URL exactes ; tester autorisation, refus, retour, expiration et déconnexion avec les comptes autorisés. Ne pas remplacer un service manquant par une fausse confirmation.
+2. Configurer Google pour les URL exactes et tester les comptes autorisés. Pour Spotify, le lancement retient une playlist manuelle dédiée et son lien partagé : aucune API Spotify requise. Vérifier l’accès du DJ à la vraie playlist et la concordance avec les réponses du jeu.
 3. Raccorder album, vidéos, livre d’or écrit/audio, vintage et défis à un stockage isolé par mariage ; imposer les quotas côté serveur avec réservations concurrentes, reprise des gros fichiers, modération et lecture depuis un deuxième compte.
 4. Rendre la publication interactive sans exposer l’atelier ou les données privées. Raccorder le jeu multi-comptes, l’animation DJ et les modules activés par les mariés.
 5. Terminer l’export groupé, la sauvegarde/restauration, les rappels et la suppression effective à échéance. Contrôler les documents, tous les thèmes et l’impression finale de la gazette fournie.
