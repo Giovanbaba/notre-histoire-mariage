@@ -1,0 +1,45 @@
+# Conubia — état réel de la recette
+
+## Conclusion
+
+Les ventes restent fermées. Cette version candidate prépare l’identification vérifiée des utilisateurs, les accès privés des mariages, les invitations par adresse et une playlist partagée avec accès DJ. Elle doit d’abord passer les essais de fournisseurs et de stockage en préproduction avant activation sur le site public.
+
+Le plan exhaustif et les critères de fin sont dans [CONUBIA-PLAN-LANCEMENT.md](CONUBIA-PLAN-LANCEMENT.md). Le registre [CONUBIA-RECETTE.json](CONUBIA-RECETTE.json) distingue technique, parcours et conditions réelles. Un échec ou une absence de configuration ne devient jamais une réussite par répétition du test.
+
+## Résultats obtenus
+
+| Contrôle | Résultat et limite |
+|---|---|
+| Comptes e-mail | Création en attente, confirmation explicite, lien expiré/modifié/réutilisé refusé, récupération et révocation testées. Transport e-mail simulé dans les essais. |
+| Google | Flux OAuth avec vérification par bibliothèque, état/nonce/PKCE et jeton signé de test. Aucune connexion Google réelle validée. |
+| Mariés / invité / DJ | Comptes séparés, refus de l’adresse incorrecte, accès playlist seul pour le DJ, révocation effective ; tests serveur et navigateurs. |
+| Invitations et présences | Création depuis l’atelier, envoi au transport simulé, connexion de l’invité sur interface mobile, réponse adulte/enfant, rechargement et bilan 2/1/1/0 vérifiés. |
+| Doublons | Une même adresse normalisée ne peut pas écraser l’invitation d’un foyer existant ; deux créations simultanées sont départagées côté serveur. |
+| Playlist | 34 métadonnées fournies dans le projet, variantes conservées, modification par les mariés, conflit de sauvegarde refusé et consultation DJ testée. Ce n’est pas une création de playlist Spotify. |
+| Audio | Capture synthétique, arrêt et lecture locale dans Chromium. Le fichier reste local : le livre d’or partagé n’est pas validé. |
+| Vintage | Caméra synthétique, prise de vue, confirmation, compteur 1/24 et arrêt de la caméra testés. Les photos de la démo restent dans l’onglet. |
+| Accueil mobile | Affichage à 390 px, offres visibles et absence de débordement horizontal dans le parcours testé. Ce n’est pas une validation physique iPhone/Android. |
+| Catalogue / paiement / légal | Parité des offres, refus du montant falsifié, droits de test, maintien des verrous de vente, versions de textes et consentement alimentaire distinct testés. Pas d’achat réel effectué. |
+
+## Configuration constatée en production
+
+Le diagnostic en lecture seule de GitHub Actions, exécution 52368264731, confirme la présence du stockage WEDDING_BUCKET. Il ne trouve ni transport e-mail Conubia/Resend, ni adresse expéditrice, ni identifiants Google, ni Client ID Spotify côté Worker. La lecture des destinataires Email Routing n’est pas autorisée par le jeton de déploiement actuel ; aucune permission n’a été élargie.
+
+Le Client ID Spotify peut aussi être saisi dans l’atelier actuel ; cette possibilité ne prouve pas qu’une application Spotify autorisée est configurée. Aucun e-mail de test n’a été envoyé par Conubia lors de ces essais. L’acceptation par un faux transport d’essai ne démontre ni l’envoi ni la réception dans les deux boîtes demandées.
+
+## Ordre de réalisation restant
+
+1. Raccorder un expéditeur existant sans souscrire une offre payante ; vérifier le domaine et les limites. Configurer les secrets dans l’hébergeur, jamais dans le dépôt. Déployer la version candidate en préproduction puis tester confirmation et invitations dans les deux boîtes autorisées.
+2. Enregistrer/configurer Google et Spotify pour les URL exactes ; tester autorisation, refus, retour, expiration et déconnexion avec les comptes autorisés. Ne pas remplacer un service manquant par une fausse confirmation.
+3. Raccorder album, vidéos, livre d’or écrit/audio, vintage et défis à un stockage isolé par mariage ; imposer les quotas côté serveur avec réservations concurrentes, reprise des gros fichiers, modération et lecture depuis un deuxième compte.
+4. Rendre la publication interactive sans exposer l’atelier ou les données privées. Raccorder le jeu multi-comptes, l’animation DJ et les modules activés par les mariés.
+5. Terminer l’export groupé, la sauvegarde/restauration, les rappels et la suppression effective à échéance. Contrôler les documents, tous les thèmes et l’impression finale de la gazette fournie.
+6. Terminer Stripe en mode test : paiement/refus/abandon, webhooks répétés, montée de capacité à la différence, confirmation durable, facture et remboursement. Aucune activation des paiements réels avant la recette complète.
+7. Compléter l’identité professionnelle et les informations légales réelles, les fournisseurs, les durées, le support et le suivi des demandes. Le droit de rétractation ne peut pas être supprimé par une simple phrase ou un thème personnalisé.
+8. Rejouer deux mariages complets, sur appareils et comptes distincts, avec réseau interrompu, permissions refusées et quotas atteints. Ouvrir seulement quand chaque point critique du registre possède ses trois preuves.
+
+## Commandes de vérification
+
+`npm run test:conubia` exécute les suites serveur et cohérence. `npm run test:conubia:browser` démarre un serveur local avec stockage et transport simulés, puis manipule les vraies interfaces avec Chromium. Le workflow `Conubia isolated launch checks` compile également le projet complet. Il ne remplace pas les essais en production.
+
+La version candidate ne doit pas être fusionnée automatiquement si l’e-mail n’est pas configuré : les comptes existants non confirmés devront valider leur adresse avant d’accéder aux fonctions privées. Prévoir l’accompagnement et un retour arrière du code, sans effacer leurs projets.

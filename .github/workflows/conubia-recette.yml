@@ -1,0 +1,31 @@
+name: Conubia isolated launch checks
+on:
+  pull_request:
+    paths: ['worker/**', 'public/conubia/**', 'tests/conubia*', 'tests/helpers/**', 'package.json', '.github/workflows/conubia-recette.yml']
+  push:
+    branches: [main, conubia/launch-readiness]
+    paths: ['worker/**', 'public/conubia/**', 'tests/conubia*', 'tests/helpers/**', 'package.json', '.github/workflows/conubia-recette.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  local-parcours:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run build
+      - run: npx esbuild worker/index.ts --bundle --platform=neutral --format=esm --external:cloudflare:workers '--external:node:*' --outfile=/tmp/conubia-worker.mjs
+      - run: npm run test:conubia
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:conubia:browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: conubia-local-fixture-report
+          path: test-results/conubia/browser-report.json
+          retention-days: 7

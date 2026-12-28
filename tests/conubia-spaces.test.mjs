@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import {createFixture} from './helpers/conubia-fixture.mjs';
+const f=await createFixture();
+try{
+ const owner=await f.user('owner@example.invalid'),other=await f.user('other@example.invalid'),dj=await f.user('dj@example.invalid'),guest=await f.user('guest@example.invalid');
+ const call=(path,user,method='GET',body,headers={})=>f.api(path,{method,body,cookie:user?.cookie||'',headers});
+ assert.equal((await call('/api/conubia/spaces',null,'POST',{names:'Test',date:'2027-06-19'})).status,401);
+ const created=await call('/api/conubia/spaces',owner,'POST',{names:'Mariage test A',date:'2027-06-19'});assert.equal(created.status,201);const id=created.body.id,space='/api/conubia/spaces/'+id,event='/api/conubia/events/'+id;
+ assert.equal((await call(space,other)).status,403);assert.equal((await call(event+'/responses',other)).status,403);
+ const invitation=await call(space+'/members',owner,'POST',{email:dj.email,role:'dj',sendEmail:true});assert.equal(invitation.status,201);assert.equal(invitation.body.delivery,'accepted-by-provider');const token=new URL(invitation.body.link).hash.slice(8);
+ assert.equal((await call(space+'/accept',other,'POST',{token})).status,403);
+ assert.equal((await call(space+'/accept',dj,'POST',{token,role:'owner'})).body.role,'dj','role must come from the owner invitation, not the joining client');
+ assert.equal((await call(space+'/accept',dj,'POST',{token})).status,403);
+ const songs=await call(space+'/playlist',dj);assert.equal(songs.status,200);assert.equal(songs.body.songs.length,34);assert.equal(songs.body.canEdit,false);assert.ok(songs.body.songs.find(s=>s.title==='Billie Jean').artistAliases.includes('mickael jakson'));
+ assert.equal((await call(space+'/playlist',dj,'PUT',{songs:[],version:songs.body.version})).status,403);
+ assert.equal((await call(event+'/responses',dj)).status,403,'DJ cannot read guest responses');
+ const edited=structuredClone(songs.body.songs);edited[0].titleAliases.push('test alias');assert.equal((await call(space+'/playlist',owner,'PUT',{songs:edited,version:songs.body.version})).status,200);
+ assert.equal((await call(space+'/playlist',owner,'PUT',{songs:edited,version:songs.body.version})).status,409,'stale save is refused');
+ assert.ok((await call(space+'/playlist',dj)).body.songs[0].titleAliases.includes('test alias'));
+ const household=await call(event+'/households',owner,'POST',{family:'Foyer test',email:guest.email});assert.equal(household.status,200);
+ assert.equal((await call(event+'/households',owner,'POST',{family:'Doublon',email:guest.email.toUpperCase()})).status,409,'same email cannot be silently assigned a second household');
+ const concurrent=await Promise.all([1,2].map(n=>call(event+'/households',owner,'POST',{family:'Concurrence '+n,email:'parallel@example.invalid'})));assert.equal(concurrent.filter(r=>r.status===200).length,1);assert.equal(concurrent.filter(r=>r.status===409).length,1);
+ assert.equal((await call(event,other,'GET',undefined,{Authorization:'Bearer '+household.body.token,'X-Conubia-Household':household.body.id})).status,403,'forwarded invitation must not identify a different verified email');
+ const ownInvitation=await call(event,guest);assert.equal(ownInvitation.status,200);assert.equal(ownInvitation.body.household.id,household.body.id,'verified invitee can find its invitation on a new browser without the raw link');
+ const response={id:crypto.randomUUID(),editToken:'a'.repeat(64),family:'spoofed-family',attending:'yes',people:[{name:'Adulte test',kind:'adult',allergies:''},{name:'Enfant test',kind:'child',allergies:''}],consent:true,privacyVersion:'2026-12-28.1'};
+ assert.equal((await call(event+'/responses',guest,'POST',response)).status,200);
+ const result=await call(event+'/responses',owner);assert.equal(result.body.rows.length,1);assert.equal(result.body.rows[0].family,'Foyer test');assert.equal(result.body.rows[0].people.length,2);
+ const resend=await call(event+'/households/'+household.body.id+'/send',owner,'POST',{token:household.body.token});assert.equal(resend.status,200);assert.equal(f.sent.at(-1).to,guest.email);
+ assert.equal((await call(event+'/responses',null,'POST',response,{Authorization:'Bearer '+household.body.token})).status,401);
+ assert.equal((await call(space+'/members/'+invitation.body.accountId,owner,'DELETE')).status,200);assert.equal((await call(space+'/playlist',dj)).status,403,'revocation affects an already-open DJ session');
+ assert.equal((await call(event+'/households/'+household.body.id+'/revoke',owner,'POST',{})).status,200);assert.equal((await call(event,guest)).status,403);
+ console.log('PASS verified owners/guests; email-bound invitation; wrong-account refusal; cross-device RSVP; private DJ invitation/acceptance; role spoofing and stale-save refusal; 34 original metadata entries; effective revocations.');
+}finally{await f.close()}

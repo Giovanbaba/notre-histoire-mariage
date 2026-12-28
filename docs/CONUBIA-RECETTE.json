@@ -1,0 +1,626 @@
+{
+  "version": 1,
+  "baselineCommit": "7395fd3c88c5c76d0db5bd4cf0c2def95fa86409",
+  "salesReady": false,
+  "meaning": "A=technique; B=parcours; C=conditions réelles. Un résultat mock ou un envoi manuel ne prouve pas une intégration de production.",
+  "areas": [
+    {
+      "id": "auth-email",
+      "name": "Compte et confirmation e-mail",
+      "status": "VALIDÉ A+B EN LOCAL",
+      "A": {
+        "status": "PASS",
+        "evidence": [
+          "tests/conubia-auth.test.mjs"
+        ]
+      },
+      "B": {
+        "status": "PASS",
+        "evidence": [
+          "tests/conubia-browser.mjs: form, pending session, second-browser confirmation"
+        ]
+      },
+      "C": {
+        "status": "BLOCKED",
+        "evidence": []
+      },
+      "blockers": [
+        "Transport et expéditeur e-mail absents en production ; aucun e-mail réel envoyé."
+      ]
+    },
+    {
+      "id": "auth-google",
+      "name": "Connexion Google",
+      "status": "EN COURS",
+      "A": {
+        "status": "PASS",
+        "evidence": [
+          "tests/conubia-auth.test.mjs: signed synthetic identity, state/nonce/PKCE/replay"
+        ]
+      },
+      "B": {
+        "status": "BLOCKED",
+        "evidence": [
+          "Bouton indisponible sans configuration"
+        ]
+      },
+      "C": {
+        "status": "BLOCKED",
+        "evidence": []
+      },
+      "blockers": [
+        "Identifiants OAuth Google absents ; connexion réelle non exécutée."
+      ]
+    },
+    {
+      "id": "recovery",
+      "name": "Récupération et révocation",
+      "status": "EN COURS",
+      "A": {
+        "status": "PASS",
+        "evidence": [
+          "tests/conubia-auth.test.mjs: forgotten password, token expiry, revoked sessions"
+        ]
+      },
+      "B": {
+        "status": "NOT_RUN",
+        "evidence": [
+          "À exécuter dans le navigateur"
+        ]
+      },
+      "C": {
+        "status": "BLOCKED",
+        "evidence": []
+      },
+      "blockers": [
+        "Réception réelle du message de récupération non validée."
+      ]
+    },
+    {
+      "id": "roles",
+      "name": "Mariés, invités et DJ",
+      "status": "VALIDÉ A+B EN LOCAL",
+      "A": {
+        "status": "PASS",
+        "evidence": [
+          "tests/conubia-spaces.test.mjs: isolation, role spoofing, revocation"
+        ]
+      },
+      "B": {
+        "status": "PASS",
+        "evidence": [
+          "tests/conubia-browser.mjs: independent owner/DJ/guest browsers"
+        ]
+      },
+      "C": {
+        "status": "BLOCKED",
+        "evidence": []
+      },
+      "blockers": [
+        "Préproduction R2 et validation de comptes réels requises."
+      ]
+    },
+    {
+      "id": "themes",
+      "name": "10 thèmes et création libre",
+      "status": "EN COURS",
+      "A": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "B": {
+        "status": "PARTIAL",
+        "evidence": [
+          "tests/conubia-browser.mjs: 11 previews open with distinct template IDs; actual computed typography recorded"
+        ]
+      },
+      "C": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "blockers": [
+        "Contenus longs, impression, création libre et contrôle visuel détaillé de chaque modèle à compléter."
+      ]
+    },
+    {
+      "id": "save",
+      "name": "Sauvegarde et conflits",
+      "status": "À TESTER",
+      "A": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "B": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "C": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "blockers": [
+        "Projet de compte disponible dans le code ; récupération et conflits du studio à valider avec le nouveau parcours."
+      ]
+    },
+    {
+      "id": "publish",
+      "name": "Publication interactive",
+      "status": "BLOQUÉ",
+      "A": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "B": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "C": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "blockers": [
+        "Publication actuelle sous forme de démonstration statique restreinte ; interactivité complète non raccordée."
+      ]
+    },
+    {
+      "id": "invitations",
+      "name": "Invitations et QR",
+      "status": "EN COURS",
+      "A": {
+        "status": "PASS",
+        "evidence": [
+          "tests/conubia-spaces.test.mjs: address binding, duplicates, concurrent invite, revoke"
+        ]
+      },
+      "B": {
+        "status": "PARTIAL",
+        "evidence": [
+          "tests/conubia-browser.mjs: household form, simulated provider, mobile sign-in return"
+        ]
+      },
+      "C": {
+        "status": "BLOCKED",
+        "evidence": []
+      },
+      "blockers": [
+        "Envoi réel et scan du QR sur appareil physique non exécutés."
+      ]
+    },
+    {
+      "id": "rsvp",
+      "name": "Présences et repas",
+      "status": "EN COURS",
+      "A": {
+        "status": "PASS",
+        "evidence": [
+          "tests/conubia-spaces.test.mjs; tests/conubia-legal.test.mjs"
+        ]
+      },
+      "B": {
+        "status": "PARTIAL",
+        "evidence": [
+          "tests/conubia-browser.mjs: 1 adult, 1 child, totals 2/1/1/0, persisted response"
+        ]
+      },
+      "C": {
+        "status": "BLOCKED",
+        "evidence": []
+      },
+      "blockers": [
+        "Autres cas familiaux, export et appareils physiques à compléter."
+      ]
+    },
+    {
+      "id": "mail-delivery",
+      "name": "Réception réelle des messages",
+      "status": "BLOQUÉ",
+      "A": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "B": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "C": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "blockers": [
+        "Diagnostic production : aucun transport ni expéditeur configuré ; aucun envoi réel effectué."
+      ]
+    },
+    {
+      "id": "photos",
+      "name": "Album partagé",
+      "status": "BLOQUÉ",
+      "A": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "B": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "C": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "blockers": [
+        "API de stockage partagé Conubia non raccordée ; aperçu local uniquement."
+      ]
+    },
+    {
+      "id": "video",
+      "name": "Vidéos et reprise",
+      "status": "BLOQUÉ",
+      "A": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "B": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "C": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "blockers": [
+        "Stockage partagé, reprise et compatibilité physique non validés."
+      ]
+    },
+    {
+      "id": "vintage",
+      "name": "Appareil vintage",
+      "status": "EN COURS",
+      "A": {
+        "status": "NOT_RUN",
+        "evidence": [
+          "Pas de test du stockage partagé"
+        ]
+      },
+      "B": {
+        "status": "PARTIAL",
+        "evidence": [
+          "tests/conubia-browser.mjs: synthetic camera capture, confirm, 1/24, stopped tracks"
+        ]
+      },
+      "C": {
+        "status": "BLOCKED",
+        "evidence": []
+      },
+      "blockers": [
+        "Photos dans la mémoire de l’onglet uniquement ; album partagé absent."
+      ]
+    },
+    {
+      "id": "challenges",
+      "name": "Défis et scores",
+      "status": "BLOQUÉ",
+      "A": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "B": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "C": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "blockers": [
+        "Démonstration locale ; points et photos partagés non raccordés."
+      ]
+    },
+    {
+      "id": "guestbook-text",
+      "name": "Livre d’or écrit",
+      "status": "BLOQUÉ",
+      "A": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "B": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "C": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "blockers": [
+        "Aucun livre d’or écrit partagé Conubia identifié dans ce parcours ; ancien module Éclat distinct."
+      ]
+    },
+    {
+      "id": "guestbook-audio",
+      "name": "Livre d’or audio",
+      "status": "EN COURS",
+      "A": {
+        "status": "NOT_RUN",
+        "evidence": [
+          "Pas de test du stockage audio partagé"
+        ]
+      },
+      "B": {
+        "status": "PARTIAL",
+        "evidence": [
+          "tests/conubia-browser.mjs: synthetic microphone, stop and local playback"
+        ]
+      },
+      "C": {
+        "status": "BLOCKED",
+        "evidence": []
+      },
+      "blockers": [
+        "Fichier local uniquement ; pas de livre d’or partagé validé."
+      ]
+    },
+    {
+      "id": "playlist",
+      "name": "Playlist et Spotify",
+      "status": "EN COURS",
+      "A": {
+        "status": "PARTIAL",
+        "evidence": [
+          "tests/conubia-spaces.test.mjs: 34 metadata rows, aliases, conflict"
+        ]
+      },
+      "B": {
+        "status": "PARTIAL",
+        "evidence": [
+          "tests/conubia-browser.mjs: saved alias visible to DJ"
+        ]
+      },
+      "C": {
+        "status": "BLOCKED",
+        "evidence": []
+      },
+      "blockers": [
+        "Spotify non configuré ; aucune playlist créée chez le fournisseur."
+      ]
+    },
+    {
+      "id": "dj",
+      "name": "Espace et animation DJ",
+      "status": "EN COURS",
+      "A": {
+        "status": "PARTIAL",
+        "evidence": [
+          "tests/conubia-spaces.test.mjs: invited verified DJ; no RSVP access; revoke"
+        ]
+      },
+      "B": {
+        "status": "PARTIAL",
+        "evidence": [
+          "tests/conubia-browser.mjs: account, accept invitation, read-only playlist"
+        ]
+      },
+      "C": {
+        "status": "BLOCKED",
+        "evidence": []
+      },
+      "blockers": [
+        "Animation en salle pas raccordée à cet espace."
+      ]
+    },
+    {
+      "id": "music-game",
+      "name": "Hit & Kiss multi-comptes",
+      "status": "BLOQUÉ",
+      "A": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "B": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "C": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "blockers": [
+        "Salle multi-comptes Conubia non raccordée à la playlist partagée."
+      ]
+    },
+    {
+      "id": "paper",
+      "name": "Menus et invitations imprimées",
+      "status": "À TESTER",
+      "A": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "B": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "C": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "blockers": [
+        "Interface existante ; documents finaux et impression non testés pendant cette recette."
+      ]
+    },
+    {
+      "id": "gazette",
+      "name": "Gazette et PDF",
+      "status": "À TESTER",
+      "A": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "B": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "C": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "blockers": [
+        "Interface existante ; fichier source utilisateur et export final à réconcilier puis tester."
+      ]
+    },
+    {
+      "id": "quota",
+      "name": "Quotas et concurrence",
+      "status": "BLOQUÉ",
+      "A": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "B": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "C": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "blockers": [
+        "Quotas commerciaux décrits ; réservations atomiques des médias non raccordées."
+      ]
+    },
+    {
+      "id": "payments",
+      "name": "Paiement et remboursements de test",
+      "status": "EN COURS",
+      "A": {
+        "status": "PARTIAL",
+        "evidence": [
+          "tests/conubia-commerce.test.mjs: mocked Stripe and sales gates"
+        ]
+      },
+      "B": {
+        "status": "NOT_RUN",
+        "evidence": [
+          "Checkout réel de test non exécuté"
+        ]
+      },
+      "C": {
+        "status": "BLOCKED",
+        "evidence": []
+      },
+      "blockers": [
+        "Dépend de comptes vérifiés, service complet et contrôles remboursement/facture."
+      ]
+    },
+    {
+      "id": "retention",
+      "name": "Export, sauvegarde et suppression",
+      "status": "BLOQUÉ",
+      "A": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "B": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "C": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "blockers": [
+        "Purge planifiée, sauvegarde/restauration et export groupé non validés."
+      ]
+    },
+    {
+      "id": "legal",
+      "name": "Identité, droits et suivi",
+      "status": "EN COURS",
+      "A": {
+        "status": "PARTIAL",
+        "evidence": [
+          "tests/conubia-legal.test.mjs: legal gates/version/health agreement"
+        ]
+      },
+      "B": {
+        "status": "NOT_RUN",
+        "evidence": [
+          "Parcours complet de réception/suivi à exécuter"
+        ]
+      },
+      "C": {
+        "status": "BLOCKED",
+        "evidence": []
+      },
+      "blockers": [
+        "Identité professionnelle incomplète ; envoi durable et traitement réel non validés."
+      ]
+    },
+    {
+      "id": "accessibility",
+      "name": "Mobile, clavier et accessibilité",
+      "status": "EN COURS",
+      "A": {
+        "status": "NOT_RUN",
+        "evidence": [
+          "Audit automatique complet non exécuté"
+        ]
+      },
+      "B": {
+        "status": "PARTIAL",
+        "evidence": [
+          "tests/conubia-browser.mjs: landing and invitation 390px no overflow; select label improved"
+        ]
+      },
+      "C": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "blockers": [
+        "Clavier, contraste, lecteurs écran et appareils physiques restent à contrôler."
+      ]
+    },
+    {
+      "id": "market",
+      "name": "Couverture concurrentielle",
+      "status": "DOCUMENTÉ",
+      "A": {
+        "status": "PASS",
+        "evidence": [
+          "docs/CONUBIA-COMPARAISON-CONCURRENCE.md: Wedibox, GUESTPIX, Joy official pages"
+        ]
+      },
+      "B": {
+        "status": "NOT_APPLICABLE",
+        "evidence": [
+          "Recherche documentaire, pas une fonction applicative"
+        ]
+      },
+      "C": {
+        "status": "NOT_APPLICABLE",
+        "evidence": []
+      },
+      "blockers": []
+    },
+    {
+      "id": "launch",
+      "name": "Recette complète et ouverture",
+      "status": "BLOQUÉ",
+      "A": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "B": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "C": {
+        "status": "NOT_RUN",
+        "evidence": []
+      },
+      "blockers": [
+        "Ventes fermées ; plusieurs points critiques incomplets, aucun feu vert global."
+      ]
+    }
+  ],
+  "candidateDeployment": "NOT_DEPLOYED",
+  "productionConfigEvidence": "GitHub Actions 52368264731 / configuration 161977465004: no mail transport/from, no Google credentials, no Worker Spotify client; WEDDING_BUCKET present"
+}
