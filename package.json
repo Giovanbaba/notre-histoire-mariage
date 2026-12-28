@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "test:e2e": "playwright test",
     "test:e2e:report": "playwright show-report",
-    "test:conubia": "node tests/conubia-auth.test.mjs && node tests/conubia-spaces.test.mjs && node tests/conubia-legal.test.mjs && node tests/conubia-commerce.test.mjs && node tests/conubia-marketing.test.mjs",
+    "test:conubia": "node tests/conubia-auth.test.mjs && node tests/conubia-spaces.test.mjs && node tests/conubia-legal.test.mjs && node tests/conubia-commerce.test.mjs && node tests/conubia-marketing.test.mjs && node tests/conubia-csv.test.mjs",
     "test:conubia:browser": "node tests/conubia-browser.mjs"
   },
   "dependencies": {

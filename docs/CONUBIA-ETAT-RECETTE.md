@@ -14,6 +14,7 @@ Le plan exhaustif et les critères de fin sont dans [CONUBIA-PLAN-LANCEMENT.md](
 | Google | Flux OAuth avec vérification par bibliothèque, état/nonce/PKCE et jeton signé de test. Aucune connexion Google réelle validée. |
 | Mariés / invité / DJ | Comptes séparés, refus de l’adresse incorrecte, accès playlist seul pour le DJ, révocation effective ; tests serveur et navigateurs. |
 | Invitations et présences | Création depuis l’atelier, envoi au transport simulé, connexion de l’invité sur interface mobile, réponse adulte/enfant, rechargement et bilan 2/1/1/0 vérifiés. |
+| Export CSV et limites | Accents/guillemets, protection des cellules interprétables comme formules et refus des réponses de plus de 30 personnes testés. |
 | Doublons | Une même adresse normalisée ne peut pas écraser l’invitation d’un foyer existant ; deux créations simultanées sont départagées côté serveur. |
 | Playlist | 34 métadonnées fournies dans le projet, variantes conservées, modification par les mariés, conflit de sauvegarde refusé et consultation DJ testée. Ce n’est pas une création de playlist Spotify. |
 | Menu et gazette | Modification, aperçu, accents et conservation locale après rechargement testés. Impression finale et transfert entre appareils non validés. |
@@ -21,6 +22,8 @@ Le plan exhaustif et les critères de fin sont dans [CONUBIA-PLAN-LANCEMENT.md](
 | Vintage | Caméra synthétique, prise de vue, confirmation, compteur 1/24 et arrêt de la caméra testés. Les photos de la démo restent dans l’onglet. |
 | Accueil mobile | Affichage à 390 px, offres visibles et absence de débordement horizontal dans le parcours testé. Ce n’est pas une validation physique iPhone/Android. |
 | Catalogue / paiement / légal | Parité des offres, refus du montant falsifié, droits de test, maintien des verrous de vente, versions de textes et consentement alimentaire distinct testés. Pas d’achat réel effectué. |
+
+Le build complet, le Worker, les suites serveur et les neuf parcours du navigateur ont également passé sur GitHub Actions : exécution 52370577424, commit f153f091e182620f5fd7b529e14a541774b2e9e5. Les corrections suivantes du CSV et de la limite familiale disposent de tests ciblés, puis sont reprises par le même workflow.
 
 ## Configuration constatée en production
 
@@ -35,7 +38,7 @@ Le Client ID Spotify peut aussi être saisi dans l’atelier actuel ; cette poss
 3. Raccorder album, vidéos, livre d’or écrit/audio, vintage et défis à un stockage isolé par mariage ; imposer les quotas côté serveur avec réservations concurrentes, reprise des gros fichiers, modération et lecture depuis un deuxième compte.
 4. Rendre la publication interactive sans exposer l’atelier ou les données privées. Raccorder le jeu multi-comptes, l’animation DJ et les modules activés par les mariés.
 5. Terminer l’export groupé, la sauvegarde/restauration, les rappels et la suppression effective à échéance. Contrôler les documents, tous les thèmes et l’impression finale de la gazette fournie.
-6. Terminer Stripe en mode test : paiement/refus/abandon, webhooks répétés, montée de capacité à la différence, confirmation durable, facture et remboursement. Aucune activation des paiements réels avant la recette complète.
+6. Relier la commande et les droits au mariage précis, pas seulement au compte qui peut organiser plusieurs événements. Terminer Stripe en mode test : paiement/refus/abandon, webhooks répétés, montée de capacité à la différence, confirmation durable, facture et remboursement. Aucune activation des paiements réels avant la recette complète.
 7. Compléter l’identité professionnelle et les informations légales réelles, les fournisseurs, les durées, le support et le suivi des demandes. Le droit de rétractation ne peut pas être supprimé par une simple phrase ou un thème personnalisé.
 8. Rejouer deux mariages complets, sur appareils et comptes distincts, avec réseau interrompu, permissions refusées et quotas atteints. Ouvrir seulement quand chaque point critique du registre possède ses trois preuves.
 

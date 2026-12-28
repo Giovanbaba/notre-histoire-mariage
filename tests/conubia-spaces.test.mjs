@@ -23,6 +23,7 @@ try{
  assert.equal((await call(event,other,'GET',undefined,{Authorization:'Bearer '+household.body.token,'X-Conubia-Household':household.body.id})).status,403,'forwarded invitation must not identify a different verified email');
  const ownInvitation=await call(event,guest);assert.equal(ownInvitation.status,200);assert.equal(ownInvitation.body.household.id,household.body.id,'verified invitee can find its invitation on a new browser without the raw link');
  const response={id:crypto.randomUUID(),editToken:'a'.repeat(64),family:'spoofed-family',attending:'yes',people:[{name:'Adulte test',kind:'adult',allergies:''},{name:'Enfant test',kind:'child',allergies:''}],consent:true,privacyVersion:'2026-12-28.1'};
+ assert.equal((await call(event+'/responses',guest,'POST',{...response,people:Array.from({length:31},(_,i)=>({name:'Personne '+i,kind:'adult',allergies:''}))})).status,400,'an oversized household must be refused, never silently truncated');
  assert.equal((await call(event+'/responses',guest,'POST',response)).status,200);
  const result=await call(event+'/responses',owner);assert.equal(result.body.rows.length,1);assert.equal(result.body.rows[0].family,'Foyer test');assert.equal(result.body.rows[0].people.length,2);
  const resend=await call(event+'/households/'+household.body.id+'/send',owner,'POST',{token:household.body.token});assert.equal(resend.status,200);assert.equal(f.sent.at(-1).to,guest.email);

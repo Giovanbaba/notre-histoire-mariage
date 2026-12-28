@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+const html=await readFile(new URL('../public/conubia/atelier/index.html',import.meta.url),'utf8');
+const source=html.slice(html.indexOf('function csvCell('),html.indexOf('function exportResponses('));
+const cell=vm.runInNewContext(source+';csvCell');
+assert.equal(cell('Élodie; famille "A"'),'"Élodie; famille ""A"""');
+assert.equal(cell(null),'""');
+for(const value of ['=1+1','+1','-1','@SUM(A1)',' =1+1','\t=1+1','\r\n+1'])assert.ok(cell(value).startsWith('"\''),'formula-like value is escaped, including after whitespace');
+console.log('PASS CSV accents, quotes and spreadsheet formula prefixes including whitespace/control characters.');

@@ -628,5 +628,6 @@
     }
   ],
   "candidateDeployment": "NOT_DEPLOYED",
-  "productionConfigEvidence": "GitHub Actions 52368264731 / configuration 161977465004: no mail transport/from, no Google credentials, no Worker Spotify client; WEDDING_BUCKET present"
+  "productionConfigEvidence": "GitHub Actions 52368264731 / configuration 161977465004: no mail transport/from, no Google credentials, no Worker Spotify client; WEDDING_BUCKET present",
+  "candidateBuildEvidence": "GitHub Actions 52370577424: full build, Worker bundle, server suites and nine local-fixture browser flows PASS for f153f091e182620f5fd7b529e14a541774b2e9e5"
 }

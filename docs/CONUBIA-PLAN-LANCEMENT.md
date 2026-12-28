@@ -138,7 +138,7 @@ Sortie : documents finaux ouverts et contrôlés, impression ou simulation PDF, 
 9.1 Une seule référence S 99 € / M 129 € / L 159 €, mêmes fonctions ; limites photos/vidéos/audio cohérentes entre page, serveur et facture.
 9.2 Quotas imposés côté serveur avec réservations/validation atomiques ; compter le fichier seulement après validation et libérer l’espace après suppression effective.
 9.3 Alertes 80/95/100 %, erreurs compréhensibles et absence de suppression ou débit automatique au plafond.
-9.4 Achat Stripe uniquement en mode test : paiement accepté/refusé/abandonné, retour tardif, authentification bancaire, webhook répété, montant/currency falsifiés et doublon.
+9.4 Associer chaque commande, capacité, publication et date de fin au mariage payé, et non uniquement à l’adresse du compte : un compte peut préparer plusieurs mariages ou être DJ ailleurs. Vérifier qu’un achat pour A ne donne aucun droit payant sur B. Achat Stripe uniquement en mode test : paiement accepté/refusé/abandonné, retour tardif, authentification bancaire, webhook répété, montant/currency falsifiés et doublon.
 9.5 Montées S→M, M→L, S→L au prix de la différence ; pas de deuxième plein tarif ni remise à zéro de durée ; concurrence avec un envoi actif.
 9.6 Confirmation de contrat sur support durable, taxes/régime réels, facture et demande de rétractation ; remboursement et litige répercutés dans les droits.
 9.7 Date du mariage et fin de conservation exactes dans la commande ; ne pas conserver le calcul hérité d’un an à partir du paiement.
