@@ -12,7 +12,7 @@ for(const account of accounts.result||[]){
  const report={workerFound:true,mailBinding:names.has('CONUBIA_EMAIL'),mailAPIKey:names.has('CONUBIA_RESEND_API_KEY')||names.has('RESEND_API_KEY'),mailFrom:names.has('CONUBIA_EMAIL_FROM')||names.has('EMAIL_FROM'),googleClient:names.has('CONUBIA_GOOGLE_CLIENT_ID'),googleSecret:names.has('CONUBIA_GOOGLE_CLIENT_SECRET'),spotifyClient:names.has('CONUBIA_SPOTIFY_CLIENT_ID'),storage:names.has('WEDDING_BUCKET')};
  const addresses=await get('/accounts/'+encodeURIComponent(account.id)+'/email/routing/addresses?per_page=50');
  report.emailRoutingReadable=addresses.ok;
- if(addresses.ok)report.testDestinations=['giovanni.fragapane@gmail.com','conubia.belgium@gmail.com'].map(email=>({recipient:email.startsWith('giovanni.')?'owner':'conubia',verified:(addresses.result||[]).some(a=>a.email?.toLowerCase()===email&&!!a.verified)}));
+ if(addresses.ok)report.verifiedDestinationCount=(addresses.result||[]).filter(address=>!!address.verified).length;
  console.log(JSON.stringify(report));
 }
 if(!found)console.log(JSON.stringify({workerFound:false}));
