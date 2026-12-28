@@ -55,7 +55,7 @@
     {
       "id": "recovery",
       "name": "Récupération et révocation",
-      "status": "EN COURS",
+      "status": "VALIDÉ A+B EN LOCAL",
       "A": {
         "status": "PASS",
         "evidence": [
@@ -63,9 +63,9 @@
         ]
       },
       "B": {
-        "status": "NOT_RUN",
+        "status": "PASS",
         "evidence": [
-          "À exécuter dans le navigateur"
+          "tests/conubia-browser.mjs: forgot form, neutral response, fixture mail, new password, existing-session revocation"
         ]
       },
       "C": {
@@ -125,10 +125,12 @@
     {
       "id": "save",
       "name": "Sauvegarde et conflits",
-      "status": "À TESTER",
+      "status": "VALIDÉ A EN LOCAL",
       "A": {
-        "status": "NOT_RUN",
-        "evidence": []
+        "status": "PASS",
+        "evidence": [
+          "tests/conubia-auth.test.mjs: create/load project, reject stale version, valid conditional update"
+        ]
       },
       "B": {
         "status": "NOT_RUN",
@@ -139,7 +141,7 @@
         "evidence": []
       },
       "blockers": [
-        "Projet de compte disponible dans le code ; récupération et conflits du studio à valider avec le nouveau parcours."
+        "Parcours complet du studio entre appareils réels à contrôler ; test API sur stockage simulé uniquement."
       ]
     },
     {
@@ -429,41 +431,45 @@
     {
       "id": "paper",
       "name": "Menus et invitations imprimées",
-      "status": "À TESTER",
+      "status": "EN COURS",
       "A": {
         "status": "NOT_RUN",
         "evidence": []
       },
       "B": {
-        "status": "NOT_RUN",
-        "evidence": []
+        "status": "PARTIAL",
+        "evidence": [
+          "tests/conubia-browser.mjs: menu edit, preview and local persistence"
+        ]
       },
       "C": {
         "status": "NOT_RUN",
         "evidence": []
       },
       "blockers": [
-        "Interface existante ; documents finaux et impression non testés pendant cette recette."
+        "Impression et PDF finaux non contrôlés ; création conservée localement."
       ]
     },
     {
       "id": "gazette",
       "name": "Gazette et PDF",
-      "status": "À TESTER",
+      "status": "EN COURS",
       "A": {
         "status": "NOT_RUN",
         "evidence": []
       },
       "B": {
-        "status": "NOT_RUN",
-        "evidence": []
+        "status": "PARTIAL",
+        "evidence": [
+          "tests/conubia-browser.mjs: text addition with accents, preview, local persistence and page count"
+        ]
       },
       "C": {
         "status": "NOT_RUN",
         "evidence": []
       },
       "blockers": [
-        "Interface existante ; fichier source utilisateur et export final à réconcilier puis tester."
+        "Fichier source fourni à réconcilier ; export/import et PDF final, images et grilles à contrôler."
       ]
     },
     {

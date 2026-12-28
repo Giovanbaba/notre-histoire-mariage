@@ -28,6 +28,11 @@ try{
  assert.equal((await api('/project',null,{cookie:signup.cookie})).status,200);
  assert.equal((await api('/verify',{token:verification})).status,400);
  const login=await api('/login',input);assert.equal(login.status,200);assert.equal(login.body.emailVerified,true);
+ const draft={format:'conubia-studio-v2',state:{blocks:[{id:'one',type:'text',title:'Brouillon de recette'}]}};
+ const saved=await api('/project',{version:null,project:draft},{method:'PUT',cookie:login.cookie});assert.equal(saved.status,200);
+ assert.deepEqual((await api('/project',null,{cookie:login.cookie})).body.project,draft);
+ assert.equal((await api('/project',{version:null,project:draft},{method:'PUT',cookie:login.cookie})).status,409);
+ assert.equal((await api('/project',{version:saved.body.version,project:draft},{method:'PUT',cookie:login.cookie})).status,200);
  assert.equal((await api('/login',{...input,password:'incorrect-password'})).status,401);
  const unknown=await api('/forgot',{email:'unknown@example.invalid'});const known=await api('/forgot',{email:input.email});assert.deepEqual(unknown.body,known.body);assert.equal(sent.length,2);
  const reset=tokenFromMail(sent[1]);assert.equal((await api('/verify',{token:reset})).status,400,'reset cannot be used as a verification token');

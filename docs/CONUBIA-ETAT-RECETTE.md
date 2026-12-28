@@ -10,12 +10,13 @@ Le plan exhaustif et les critères de fin sont dans [CONUBIA-PLAN-LANCEMENT.md](
 
 | Contrôle | Résultat et limite |
 |---|---|
-| Comptes e-mail | Création en attente, confirmation explicite, lien expiré/modifié/réutilisé refusé, récupération et révocation testées. Transport e-mail simulé dans les essais. |
+| Comptes e-mail | Création en attente, confirmation explicite, lien expiré/modifié/réutilisé refusé, récupération et révocation testées côté serveur et dans le navigateur. Transport e-mail simulé dans les essais. |
 | Google | Flux OAuth avec vérification par bibliothèque, état/nonce/PKCE et jeton signé de test. Aucune connexion Google réelle validée. |
 | Mariés / invité / DJ | Comptes séparés, refus de l’adresse incorrecte, accès playlist seul pour le DJ, révocation effective ; tests serveur et navigateurs. |
 | Invitations et présences | Création depuis l’atelier, envoi au transport simulé, connexion de l’invité sur interface mobile, réponse adulte/enfant, rechargement et bilan 2/1/1/0 vérifiés. |
 | Doublons | Une même adresse normalisée ne peut pas écraser l’invitation d’un foyer existant ; deux créations simultanées sont départagées côté serveur. |
 | Playlist | 34 métadonnées fournies dans le projet, variantes conservées, modification par les mariés, conflit de sauvegarde refusé et consultation DJ testée. Ce n’est pas une création de playlist Spotify. |
+| Menu et gazette | Modification, aperçu, accents et conservation locale après rechargement testés. Impression finale et transfert entre appareils non validés. |
 | Audio | Capture synthétique, arrêt et lecture locale dans Chromium. Le fichier reste local : le livre d’or partagé n’est pas validé. |
 | Vintage | Caméra synthétique, prise de vue, confirmation, compteur 1/24 et arrêt de la caméra testés. Les photos de la démo restent dans l’onglet. |
 | Accueil mobile | Affichage à 390 px, offres visibles et absence de débordement horizontal dans le parcours testé. Ce n’est pas une validation physique iPhone/Android. |
