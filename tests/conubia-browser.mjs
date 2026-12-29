@@ -12,7 +12,7 @@ let browser;const report={origin:'local-fixture',passed:[],observations:[],error
 try{
  const launch={headless:true,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']};
  if(process.env.CONUBIA_CHROMIUM_PATH)launch.executablePath=process.env.CONUBIA_CHROMIUM_PATH;
- else{try{const module=await import('@sparticuz/chromium');launch.executablePath=await module.default.executablePath();launch.args=[...module.default.args.filter(arg=>arg!=='--disable-web-security'),...launch.args]}catch{}}
+ else{let module;try{module=await import('@sparticuz/chromium')}catch{try{module=await import(new URL('../tools/node_modules/@sparticuz/chromium/build/index.js',import.meta.url))}catch{}}if(module){launch.executablePath=await module.default.executablePath();launch.args=[...module.default.args.filter(arg=>arg!=='--disable-web-security'),...launch.args]}}
  console.log('Launching browser with web security enabled');browser=await playwright.launch({...launch,timeout:20000});console.log('Browser ready');
  const ownerContext=await browser.newContext({viewport:{width:1440,height:1000},permissions:['camera','microphone']});const page=await ownerContext.newPage();page.setDefaultTimeout(20000);page.on('pageerror',e=>report.errors.push(e.message));
  await page.goto(origin+'/conubia/');await page.locator('#pricingCards .price-card').first().waitFor();assert.equal(await page.locator('#homeCollection .model-card').count(),11);assert.equal(await page.locator('#pricingCards .price-card').count(),3);report.passed.push('Landing: 11 styles and 3 offers execute without startup error');

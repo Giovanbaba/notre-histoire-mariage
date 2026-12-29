@@ -6,7 +6,7 @@ type Game={id:string;mode:'individual'|'table';phase:'prepared'|'active'|'paused
 type Profile={id:string;accountId:string;firstName:string;lastName:string;entryId:string;tableId:string|null;joinedAt:number};
 type Round={id:string;index:number;song:Song;openedAt:number;startedAt:number|null;closesAt:number|null;closedAt:number|null;firstBy:string|null};
 class GameError extends Error{constructor(public status:number,message:string){super(message)}}
-const fail=(status:number,message:string):never=>{throw new GameError(status,message)};
+function fail(status:number,message:string):never{throw new GameError(status,message)}
 const name=(value:unknown)=>String(value??'').normalize('NFC').replace(/[\u0000-\u001f]/g,'').trim().slice(0,60);
 const identity=(value:string)=>value.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/\s+/g,' ');
 const host=(actor:Actor)=>['owner','coorganizer','dj'].includes(actor.role);
@@ -89,6 +89,7 @@ export class ConubiaGameService{
      this.storage.sql.exec('INSERT INTO cg_profiles(game_id,id,account_id,data) VALUES(?,?,?,?)',activeGame.id,id,actor.accountId,JSON.stringify(profile));return {status:201,body:this.view(activeGame,actor,id,now)};
     }
     if(action==='answer'){
+     if(host(actor))fail(403,'Cet accès sert à l’animation et ne peut pas envoyer de réponse de participant.');
      if(['prepared','finished'].includes(activeGame.phase))fail(409,'Aucune réponse ne peut être envoyée maintenant.');
      const profile=this.profile(activeGame,actor,data.participantId);if(!profile)fail(403,'Renseignez votre prénom et votre nom avant de participer.');
      const row=this.rows('SELECT data FROM cg_rounds WHERE game_id=? AND id=?',activeGame.id,String(data.roundId||''))[0];if(!row)fail(404,'Cette musique n’a pas été lancée.');const round:Round=JSON.parse(row.data);

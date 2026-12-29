@@ -29,7 +29,7 @@ La partie partagée applique maintenant les règles confirmées du fondateur, av
 
 Le build complet, le Worker, les suites serveur et les neuf parcours du navigateur ont également passé sur GitHub Actions : exécution 52370577424, commit f153f091e182620f5fd7b529e14a541774b2e9e5. Les corrections suivantes du CSV et de la limite familiale disposent de tests ciblés, puis sont reprises par le même workflow.
 
-Les tests du jeu partagé passent localement : 243 contrôles avec 150 participants, douze parcours navigateur au total, et un test natif Workers/SQLite attendant réellement les 180 secondes. Les huit suites serveur restent vertes. Ces preuves ne constituent pas une validation du déploiement Cloudflare public.
+Les tests du jeu partagé passent localement : 244 contrôles avec 150 participants, douze parcours navigateur au total, et un test natif Workers/SQLite attendant réellement les 180 secondes. Les huit suites serveur restent vertes. La compilation complète, le contrôle TypeScript strict du jeu et la vérification Wrangler sans déploiement passent aussi. Ces preuves ne constituent pas une validation du déploiement Cloudflare public.
 
 ## Configuration constatée en production
 

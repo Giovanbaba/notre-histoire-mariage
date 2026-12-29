@@ -19,6 +19,8 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run build
+      - run: npm run check:conubia-game
+      - run: npx wrangler deploy --dry-run --outdir=/tmp/conubia-deploy-check
       - run: npx esbuild worker/index.ts --bundle --platform=neutral --format=esm --external:cloudflare:workers '--external:node:*' --outfile=/tmp/conubia-worker.mjs
       - run: npm run test:conubia
       - run: npx playwright install --with-deps chromium

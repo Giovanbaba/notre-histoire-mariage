@@ -13,7 +13,8 @@
     "test:conubia": "node tests/conubia-auth.test.mjs && node tests/conubia-spaces.test.mjs && node tests/conubia-legal.test.mjs && node tests/conubia-commerce.test.mjs && node tests/conubia-marketing.test.mjs && node tests/conubia-csv.test.mjs && node tests/conubia-answers.test.mjs && node tests/conubia-game.test.mjs",
     "test:conubia:browser": "node tests/conubia-browser.mjs",
     "build:conubia-answers": "node scripts/build-conubia-answers.mjs",
-    "test:conubia:runtime": "node tests/conubia-game-runtime.test.mjs"
+    "test:conubia:runtime": "node tests/conubia-game-runtime.test.mjs",
+    "check:conubia-game": "tsc --noEmit --strict --skipLibCheck --target ES2022 --module ESNext --moduleResolution Bundler --resolveJsonModule --allowSyntheticDefaultImports --lib ES2023,WebWorker --types @cloudflare/workers-types worker/conubia-game-store.ts worker/conubia-game-room.ts worker/conubia-game.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.864.0",

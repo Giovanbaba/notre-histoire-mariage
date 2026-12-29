@@ -19,6 +19,7 @@ try{
  equal(call(owner,'setup',{mode:'individual',songs}).status,201);const gameId=state().game.id;
  equal(call(players[0],'join',{gameId,firstName:'',lastName:'Test'}).status,400);
  const ids=players.map((actor,i)=>{const result=call(actor,'join',{gameId,firstName:'Invité '+i,lastName:'Recette'});equal(result.status,201);return result.body.profile.id});
+ equal(call({...players[0],role:'dj'},'answer',{gameId,participantId:ids[0],roundId:'not-opened',artist:'anything',answerRevision:0}).status,403,'a participant promoted to host cannot use revealed answers to keep playing');
  equal(state().ranking.length,150);equal(state().ranking.every(p=>p.points===0&&p.rank===1),true,'zero-point participants are ranked');
  equal(command('next').status,200);const r1=state().rounds[0];time+=60000;equal(state().rounds[0].closesAt,null,'no timer before any submission');
  equal(call(players[0],'answer',{gameId,participantId:ids[0],roundId:r1.id,answerRevision:0,title:'',artist:'',year:''}).status,400);
