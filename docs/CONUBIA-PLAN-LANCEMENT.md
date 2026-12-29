@@ -117,7 +117,7 @@ Sortie : texte et audio réels persistés ; tests automatisés avec fichiers syn
 7.4 Vérifier concordance des morceaux, versions et ordre avec les réponses du jeu ; le lien seul ne synchronise pas les deux listes. Appliquer le moteur commun, les variantes connues, la tolérance contrôlée et la réinitialisation des règles après changement d’artiste/titre. Voir CONUBIA-HIT-KISS-REPONSES.md.
 7.5 Droits et abonnements du service tiers clairement distincts de Conubia ; ne pas contourner les règles de lecture/SDK.
 7.6 DJ invité et vérifié : entrer dans son espace depuis un navigateur neuf, voir uniquement les mariages assignés et lancer l’animation.
-7.7 Jeu multi-appareils : rejoindre, démarrer, répondre, arrêter, changer de titre et afficher les résultats ; état de salle partagé et séparation entre mariages.
+7.7 Jeu multi-appareils : rejoindre avec prénom/nom, choisir le mode individuel/table, lancer les morceaux et ouvrir des fenêtres simultanées de 180 secondes après leur premier envoi. La pause n’arrête pas les fenêtres ; la fin du jeu attend les délais actifs. Règles détaillées confirmées : CONUBIA-HIT-KISS-PARTIE.md.
 7.8 Réponses acceptées et variantes de noms/artistes : casse, accents, espaces, fautes autorisées et aliases définis par les mariés ; pas de correction incontrôlée produisant de faux points.
 7.9 Reconnexion pendant une manche, deux DJs, action non autorisée, modification de score et suppression de l’accès.
 

@@ -1,10 +1,10 @@
 name: Conubia isolated launch checks
 on:
   pull_request:
-    paths: ['worker/**', 'shared/**', 'scripts/build-conubia-answers.mjs', 'public/conubia/**', 'tests/conubia*', 'tests/helpers/**', 'package.json', '.github/workflows/conubia-recette.yml']
+    paths: ['worker/**', 'shared/**', 'scripts/build-conubia-answers.mjs', 'public/conubia/**', 'tests/conubia*', 'tests/helpers/**', 'package.json', 'wrangler.jsonc', '.github/workflows/conubia-recette.yml']
   push:
     branches: [main, conubia/launch-readiness]
-    paths: ['worker/**', 'shared/**', 'scripts/build-conubia-answers.mjs', 'public/conubia/**', 'tests/conubia*', 'tests/helpers/**', 'package.json', '.github/workflows/conubia-recette.yml']
+    paths: ['worker/**', 'shared/**', 'scripts/build-conubia-answers.mjs', 'public/conubia/**', 'tests/conubia*', 'tests/helpers/**', 'package.json', 'wrangler.jsonc', '.github/workflows/conubia-recette.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,6 +23,7 @@ jobs:
       - run: npm run test:conubia
       - run: npx playwright install --with-deps chromium
       - run: npm run test:conubia:browser
+      - run: npm run test:conubia:runtime
       - uses: actions/upload-artifact@v4
         if: always()
         with:

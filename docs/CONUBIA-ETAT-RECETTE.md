@@ -8,6 +8,8 @@ Le plan exhaustif et les critères de fin sont dans [CONUBIA-PLAN-LANCEMENT.md](
 
 La mise à jour du 29 décembre ajoute le moteur commun de réponses, la gestion des changements d’artiste/titre et le lien Spotify partagé. Le détail et les limites sont dans [CONUBIA-HIT-KISS-REPONSES.md](CONUBIA-HIT-KISS-REPONSES.md). La version reste en préparation.
 
+La partie partagée applique maintenant les règles confirmées du fondateur, avec identification prénom/nom et modes individuel/table. Le jeu reste en préparation, sans activation publique.
+
 ## Résultats obtenus
 
 | Contrôle | Résultat et limite |
@@ -27,6 +29,8 @@ La mise à jour du 29 décembre ajoute le moteur commun de réponses, la gestion
 
 Le build complet, le Worker, les suites serveur et les neuf parcours du navigateur ont également passé sur GitHub Actions : exécution 52370577424, commit f153f091e182620f5fd7b529e14a541774b2e9e5. Les corrections suivantes du CSV et de la limite familiale disposent de tests ciblés, puis sont reprises par le même workflow.
 
+Les tests du jeu partagé passent localement : 243 contrôles avec 150 participants, douze parcours navigateur au total, et un test natif Workers/SQLite attendant réellement les 180 secondes. Les huit suites serveur restent vertes. Ces preuves ne constituent pas une validation du déploiement Cloudflare public.
+
 ## Configuration constatée en production
 
 Le diagnostic en lecture seule de GitHub Actions, exécution 52368264731, confirme la présence du stockage WEDDING_BUCKET. Il ne trouve ni transport e-mail Conubia/Resend, ni adresse expéditrice, ni identifiants Google, ni Client ID Spotify côté Worker. La lecture des destinataires Email Routing n’est pas autorisée par le jeton de déploiement actuel ; aucune permission n’a été élargie.
@@ -38,7 +42,7 @@ Le Client ID Spotify peut aussi être saisi dans l’atelier actuel ; cette poss
 1. Raccorder un expéditeur existant sans souscrire une offre payante ; vérifier le domaine et les limites. Configurer les secrets dans l’hébergeur, jamais dans le dépôt. Déployer la version candidate en préproduction puis tester confirmation et invitations dans les deux boîtes autorisées.
 2. Configurer Google pour les URL exactes et tester les comptes autorisés. Pour Spotify, le lancement retient une playlist manuelle dédiée et son lien partagé : aucune API Spotify requise. Vérifier l’accès du DJ à la vraie playlist et la concordance avec les réponses du jeu.
 3. Raccorder album, vidéos, livre d’or écrit/audio, vintage et défis à un stockage isolé par mariage ; imposer les quotas côté serveur avec réservations concurrentes, reprise des gros fichiers, modération et lecture depuis un deuxième compte.
-4. Rendre la publication interactive sans exposer l’atelier ou les données privées. Raccorder le jeu multi-comptes, l’animation DJ et les modules activés par les mariés.
+4. Rendre la publication interactive sans exposer l’atelier ou les données privées. La partie Hit & Kiss partagée est implémentée dans la version candidate ; valider son déploiement, son accès invité et l’animation DJ sur de vrais appareils. Voir CONUBIA-HIT-KISS-PARTIE.md.
 5. Terminer l’export groupé, la sauvegarde/restauration, les rappels et la suppression effective à échéance. Contrôler les documents, tous les thèmes et l’impression finale de la gazette fournie.
 6. Relier la commande et les droits au mariage précis, pas seulement au compte qui peut organiser plusieurs événements. Terminer Stripe en mode test : paiement/refus/abandon, webhooks répétés, montée de capacité à la différence, confirmation durable, facture et remboursement. Aucune activation des paiements réels avant la recette complète.
 7. Compléter l’identité professionnelle et les informations légales réelles, les fournisseurs, les durées, le support et le suivi des demandes. Le droit de rétractation ne peut pas être supprimé par une simple phrase ou un thème personnalisé.

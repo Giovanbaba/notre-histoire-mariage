@@ -28,10 +28,8 @@ Une playlist dédiée, créée/modifiée dans Spotify, et son lien enregistré d
 
 Aucune API Spotify n’est nécessaire pour ce parcours manuel. Aucun morceau n’est téléchargé, généré ou incorporé par ces contrôles. Un lien valide ne démontre ni l’accès réel à une playlist privée ni sa concordance avec les réponses. Le couple et le DJ doivent vérifier les morceaux, les versions et l’ordre. Une modification faite uniquement dans Spotify ne synchronise pas Conubia.
 
-## Ce qui reste à raccorder au jeu réel
+## Partie partagée
 
-Le simulateur et le contrôle serveur de préparation fonctionnent. Ils ne constituent pas encore une manche multijoueur : le contrôle serveur est réservé aux rôles mariés/coorganisateur/DJ, ne crée aucun score et indique explicitement `previewOnly`.
+La partie partagée est maintenant implémentée dans la version de préparation. Elle applique les choix confirmés : trois minutes par musique après le premier envoi, fenêtres simultanées, modification jusqu’à échéance, pause sans gel des délais, fin différée, modes individuel/table et prénom/nom obligatoires. Voir [CONUBIA-HIT-KISS-PARTIE.md](CONUBIA-HIT-KISS-PARTIE.md).
 
-Avant ouverture : salle isolée par mariage ; DJ autorisé qui choisit le morceau courant ; invités identifiés ; réponses validées côté serveur contre le morceau de la manche ; limitation des réponses et du temps ; calcul unique des points ; masquage des réponses aux invités ; pause/reconnexion ; révocation du DJ et essais à plusieurs appareils. Les règles d’une manche commencée doivent être figées, même si les mariés modifient ensuite la sélection.
-
-Les essais actuels utilisent des données et comptes fictifs, un stockage simulé et des interfaces locales. La réception réelle des e-mails, la disponibilité réelle de la playlist Spotify et la partie physique restent à valider.
+Le contrôle `/playlist-check` reste un aperçu sans score, distinct du véritable serveur de partie. Les essais utilisent des comptes fictifs, SQLite local et le moteur Workers local ; le déploiement Cloudflare, les vrais e-mails et les appareils physiques ne sont pas validés par ces essais.

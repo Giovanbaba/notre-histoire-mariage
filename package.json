@@ -10,9 +10,10 @@
     "preview": "vite preview",
     "test:e2e": "playwright test",
     "test:e2e:report": "playwright show-report",
-    "test:conubia": "node tests/conubia-auth.test.mjs && node tests/conubia-spaces.test.mjs && node tests/conubia-legal.test.mjs && node tests/conubia-commerce.test.mjs && node tests/conubia-marketing.test.mjs && node tests/conubia-csv.test.mjs && node tests/conubia-answers.test.mjs",
+    "test:conubia": "node tests/conubia-auth.test.mjs && node tests/conubia-spaces.test.mjs && node tests/conubia-legal.test.mjs && node tests/conubia-commerce.test.mjs && node tests/conubia-marketing.test.mjs && node tests/conubia-csv.test.mjs && node tests/conubia-answers.test.mjs && node tests/conubia-game.test.mjs",
     "test:conubia:browser": "node tests/conubia-browser.mjs",
-    "build:conubia-answers": "node scripts/build-conubia-answers.mjs"
+    "build:conubia-answers": "node scripts/build-conubia-answers.mjs",
+    "test:conubia:runtime": "node tests/conubia-game-runtime.test.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.864.0",
@@ -39,6 +40,7 @@
     "typescript": "~5.8.3",
     "vite": "^8.1.5",
     "wrangler": "^4.126.0",
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "miniflare": "^4.20260730.0"
   }
 }

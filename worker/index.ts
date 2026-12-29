@@ -1,4 +1,6 @@
 import { handleSpaces } from './conubia-spaces';
+import { handleGame } from './conubia-game';
+export { ConubiaGameRoom } from './conubia-game-room';
 import { handleLegalRequest } from './conubia-legal';
 import { handleStripeWebhook } from './conubia-commerce';
 import { serveConubiaPreview } from './conubia-preview';
@@ -271,6 +273,7 @@ export default {
       if (url.pathname === '/api/conubia/stripe-webhook') return await handleStripeWebhook(request, env);
       if (url.pathname.startsWith('/api/conubia/published/')) return await serveConubiaPreview(request, env, url);
       if (url.pathname.startsWith('/api/conubia/public/')) return await serveConubiaPreview(request, env, url);
+      if (url.pathname.startsWith('/api/conubia/games/')) return await handleGame(request, env, url);
       if (url.pathname.startsWith('/api/conubia/spaces')) return await handleSpaces(request, env, url);
       if (url.pathname.startsWith('/api/conubia/legal/')) return await handleLegalRequest(request, env, url);
       if (url.pathname.startsWith('/api/conubia/account')) return await handleAccounts(request, env, url);

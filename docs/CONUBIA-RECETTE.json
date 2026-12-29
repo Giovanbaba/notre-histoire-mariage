@@ -406,27 +406,33 @@
         "evidence": []
       },
       "blockers": [
-        "Animation en salle pas raccordée à cet espace."
+        "Commandes d’animation implémentées et testées localement ; déploiement et appareils physiques à valider."
       ]
     },
     {
       "id": "music-game",
       "name": "Hit & Kiss multi-comptes",
-      "status": "BLOQUÉ",
+      "status": "EN COURS",
       "A": {
-        "status": "NOT_RUN",
-        "evidence": []
+        "status": "PASS",
+        "evidence": [
+          "tests/conubia-game.test.mjs: 150 players, SQL persistence, exact cutoffs, independent windows, scores, team conflicts and access rules"
+        ]
       },
       "B": {
-        "status": "NOT_RUN",
-        "evidence": []
+        "status": "PASS",
+        "evidence": [
+          "tests/conubia-browser.mjs: host setup, individual registration, overlapping answers, ranking, final/reload, table mode and code"
+        ]
       },
       "C": {
-        "status": "NOT_RUN",
-        "evidence": []
+        "status": "PARTIAL",
+        "evidence": [
+          "tests/conubia-game-runtime.test.mjs: native workerd SQLite, real 180s alarm without accelerated clock, automatic delayed finalization, late edit denied; local only"
+        ]
       },
       "blockers": [
-        "Règles et simulateur préparés ; le contrôle serveur est un aperçu sans score. Salle, manche courante, score serveur et reconnexion multi-appareils non raccordés."
+        "Nouvelle classe SQLite et migration à déployer/valider en préproduction ; vrais appareils et accès e-mail réels non validés."
       ]
     },
     {
@@ -631,5 +637,6 @@
   "candidateDeployment": "NOT_DEPLOYED",
   "productionConfigEvidence": "GitHub Actions 52368264731 / configuration 161977465004: no mail transport/from, no Google credentials, no Worker Spotify client; WEDDING_BUCKET present",
   "candidateBuildEvidence": "GitHub Actions 52370577424: full build, Worker bundle, server suites and nine local-fixture browser flows PASS for f153f091e182620f5fd7b529e14a541774b2e9e5",
-  "answerRulesUpdate": "2026-12-29: shared matcher, bounded typos, stale-rule reset, review invalidation, manual Spotify URL saved per wedding. See CONUBIA-HIT-KISS-REPONSES.md."
+  "answerRulesUpdate": "2026-12-29: shared matcher, bounded typos, stale-rule reset, review invalidation, manual Spotify URL saved per wedding. See CONUBIA-HIT-KISS-REPONSES.md.",
+  "gameRulesUpdate": "2026-12-29: confirmed first/last names, individual/table mode, independent 180s windows, 1+1+2+perfect bonus, closure-only scoring, pause and deferred finish implemented in candidate."
 }
