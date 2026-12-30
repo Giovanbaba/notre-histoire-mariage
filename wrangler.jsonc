@@ -100,5 +100,40 @@
       "enabled": true,
       "head_sampling_rate": 0.05
     }
+  },
+  "previews": {
+    "vars": {
+      "CONUBIA_ENVIRONMENT": "preview",
+      "CONUBIA_EMAIL_FROM": "bonjour@conubia.laura-giova.be",
+      "CONUBIA_EMAIL_TEST_ONLY": "true"
+    },
+    "durable_objects": {
+      "bindings": [
+        {
+          "name": "WEDDING_STATE",
+          "class_name": "WeddingState"
+        },
+        {
+          "name": "HIT_KISS",
+          "class_name": "HitKissRoom"
+        },
+        {
+          "name": "CONUBIA_GAME",
+          "class_name": "ConubiaGameRoom"
+        }
+      ]
+    },
+    "r2_buckets": [
+      {
+        "binding": "WEDDING_BUCKET",
+        "bucket_name": "conubia-recette",
+        "jurisdiction": "eu"
+      }
+    ],
+    "send_email": [
+      {
+        "name": "CONUBIA_EMAIL"
+      }
+    ]
   }
 }

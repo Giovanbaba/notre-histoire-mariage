@@ -1,9 +1,12 @@
 import {digest,randomKey} from './conubia-session';
 const email=(value:any)=>typeof value==='string'&&/^[^\s@\r\n]+@[^\s@\r\n]+\.[^\s@\r\n]+$/.test(value);
 const esc=(x:string)=>x.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
-export function mailReady(env:any){return email(env.CONUBIA_EMAIL_FROM||env.EMAIL_FROM)&&Boolean(env.CONUBIA_EMAIL?.send||env.CONUBIA_RESEND_API_KEY||env.RESEND_API_KEY)}
-export async function sendConubiaMail(env:any,to:string,subject:string,text:string,html?:string){if(!mailReady(env)||!email(to)||/[\r\n]/.test(subject))throw Error('Envoi e-mail non configuré.');const from=env.CONUBIA_EMAIL_FROM||env.EMAIL_FROM,replyTo=env.CONUBIA_EMAIL_REPLY_TO;
- if(env.CONUBIA_EMAIL?.send){const sent=await env.CONUBIA_EMAIL.send({from:{email:from,name:'Conubia'},to,subject,text,html:html||'<div style="font:16px/1.7 system-ui;max-width:620px;margin:auto"><h1>conubia.</h1><p>'+esc(text).replace(/\n/g,'<br>')+'</p></div>',...(replyTo?{replyTo}: {})});return {provider:'cloudflare',messageId:sent.messageId||sent.id}}
+function testRecipients(env:any){return typeof env.CONUBIA_EMAIL_TEST_RECIPIENTS==='string'?env.CONUBIA_EMAIL_TEST_RECIPIENTS.split(',').map((x:string)=>x.trim().toLowerCase()).filter(email):[]}
+export function mailReady(env:any){return email(env.CONUBIA_EMAIL_FROM||env.EMAIL_FROM)&&Boolean(typeof env.CONUBIA_EMAIL?.send==='function'||env.CONUBIA_RESEND_API_KEY||env.RESEND_API_KEY)&&(env.CONUBIA_EMAIL_TEST_ONLY!=='true'||testRecipients(env).length>0)}
+export async function sendConubiaMail(env:any,to:string,subject:string,text:string,html?:string){if(!mailReady(env)||!email(to)||/[\r\n]/.test(subject)||env.CONUBIA_EMAIL_REPLY_TO&&!email(env.CONUBIA_EMAIL_REPLY_TO))throw Error('Envoi e-mail non configuré.');
+ if(env.CONUBIA_EMAIL_TEST_ONLY==='true'&&!testRecipients(env).includes(to.trim().toLowerCase()))throw Error('La recette e-mail est limitée aux destinataires de test autorisés.');
+ const from=env.CONUBIA_EMAIL_FROM||env.EMAIL_FROM,replyTo=env.CONUBIA_EMAIL_REPLY_TO;
+ if(typeof env.CONUBIA_EMAIL?.send==='function'){const sent=await env.CONUBIA_EMAIL.send({from:{email:from,name:'Conubia'},to,subject,text,html:html||'<div style="font:16px/1.7 system-ui;max-width:620px;margin:auto"><h1>conubia.</h1><p>'+esc(text).replace(/\n/g,'<br>')+'</p></div>',...(replyTo?{replyTo}: {})});if(typeof sent?.messageId!=='string'||!sent.messageId.trim())throw Error('Le prestataire e-mail n’a pas confirmé l’envoi. Réessayez plus tard.');return {provider:'cloudflare',messageId:sent.messageId}}
  const response=await fetch('https://api.resend.com/emails',{method:'POST',signal:AbortSignal.timeout(15000),headers:{Authorization:'Bearer '+(env.CONUBIA_RESEND_API_KEY||env.RESEND_API_KEY),'Content-Type':'application/json'},body:JSON.stringify({from:'Conubia <'+from+'>',to:[to],subject,text,...(html?{html}:{}),...(replyTo?{reply_to:replyTo}:{})})});
  const result:any=await response.json();if(!response.ok||!result.id)throw Error('Le prestataire e-mail n’a pas confirmé l’envoi. Réessayez plus tard.');return {provider:'resend',messageId:result.id};
 }
