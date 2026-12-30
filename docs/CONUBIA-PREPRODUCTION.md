@@ -21,7 +21,7 @@ Le modèle de builds hors production a été mis à jour vers Worker Previews et
 
 Le build d'aperçu `ea3c2339-b790-40ce-aedc-1914824c018b` a réussi sur le commit `e993e0a7` : version `9657243d`, puis version `694504c3` après ajout de la liste de test privée. Cloudflare affiche « Prêt ». Les trois namespaces Durable Object portent le nom de l'aperçu et sont distincts de ceux de production ; le binding R2 pointe bien vers `conubia-recette` en UE.
 
-Les URL publiques d'aperçu restent désactivées. Le contrôle automatique d'approbation a refusé leur activation faute d'autorisation explicite, distincte de l'accord concernant les e-mails. Une demande de confirmation est en attente ; aucune autre méthode ne doit ouvrir cet accès en attendant. Ce déploiement réussi ne valide pas encore les parcours HTTP et e-mails réels de l'aperçu.
+Après confirmation explicite du fondateur le 30 décembre, les URL publiques d'aperçu ont été activées. Adresse de recette : https://conubia-launch-readiness-notre-histoire-mariage.giovanni-fragapane.workers.dev/conubia/ . Le commutateur de l'URL Worker de production reste désactivé ; les domaines et routes du site principal n'ont pas changé. La page d'accueil, les onze modèles, les trois formats avec achats fermés et le formulaire de compte ont été ouverts dans le navigateur sur cette adresse. La confirmation e-mail, les invitations et la partie DJ en conditions réelles restent à vérifier après création du compte de recette ; Google est affiché indisponible.
 
 ## E-mails : limite réelle constatée
 
