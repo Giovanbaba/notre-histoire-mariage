@@ -13,13 +13,15 @@ Il ne faut pas déployer cette branche sur les routes de production pour contour
 - Wrangler minimum `4.177.0`, qui fournit `wrangler preview`.
 - Bloc `previews` dans `wrangler.jsonc`, trois classes Durable Object dans des espaces propres à l'aperçu.
 - Compartiment `conubia-recette`, créé dans la juridiction UE le 30 décembre, vide au contrôle initial et accès public désactivé. Il est distinct du compartiment du mariage initial.
-- Binding e-mail natif `CONUBIA_EMAIL` et expéditeur proposé `bonjour@conubia.laura-giova.be`.
-- `CONUBIA_EMAIL_TEST_ONLY=true` : aucun envoi tant que la liste privée `CONUBIA_EMAIL_TEST_RECIPIENTS` n'est pas renseignée ; aucun destinataire extérieur à cette liste n'est admis. Cette liste se configure comme secret d'aperçu, jamais dans le dépôt.
+- Binding e-mail natif `CONUBIA_EMAIL` et expéditeur `bonjour@conubia.laura-giova.be` présents dans l'aperçu déployé.
+- `CONUBIA_EMAIL_TEST_ONLY=true` : seuls les deux destinataires de test approuvés sont admis. La liste privée `CONUBIA_EMAIL_TEST_RECIPIENTS` a été configurée comme secret de cet aperçu, jamais dans le dépôt. Sans cette liste, le code refuse l'envoi.
 - Les clés et secrets de production ne sont pas copiés dans la configuration d'aperçu. Aucun secret Google ou Stripe réel n'est ajouté par cette préparation.
 
 Le modèle de builds hors production a été mis à jour vers Worker Previews et la commande `npx wrangler preview --ignore-base-config`, après enregistrement de cette configuration dans la branche candidate. La branche de production reste `main` avec `npx wrangler deploy`. Cloudflare indique que ce changement de modèle d'aperçus ne peut pas revenir à l'ancien modèle partageant les paramètres de production.
 
-Les URL publiques d'aperçu restent désactivées. Le contrôle automatique d'approbation a refusé leur activation faute d'autorisation explicite, distincte de l'accord concernant les e-mails. Une demande de confirmation est en attente ; aucune autre méthode ne doit ouvrir cet accès en attendant. La création effective d'un aperçu et son déploiement restent à constater.
+Le build d'aperçu `ea3c2339-b790-40ce-aedc-1914824c018b` a réussi sur le commit `e993e0a7` : version `9657243d`, puis version `694504c3` après ajout de la liste de test privée. Cloudflare affiche « Prêt ». Les trois namespaces Durable Object portent le nom de l'aperçu et sont distincts de ceux de production ; le binding R2 pointe bien vers `conubia-recette` en UE.
+
+Les URL publiques d'aperçu restent désactivées. Le contrôle automatique d'approbation a refusé leur activation faute d'autorisation explicite, distincte de l'accord concernant les e-mails. Une demande de confirmation est en attente ; aucune autre méthode ne doit ouvrir cet accès en attendant. Ce déploiement réussi ne valide pas encore les parcours HTTP et e-mails réels de l'aperçu.
 
 ## E-mails : limite réelle constatée
 
@@ -35,7 +37,7 @@ La prise en charge par le prestataire n'est pas une preuve de réception. Le cod
 
 `scripts/conubia-launch-diagnostic.mjs` utilise uniquement des GET avec le jeton de déploiement déjà présent dans GitHub. Il ne modifie ni DNS, ni forfait, ni secrets, ni déploiement. Il publie la présence des bindings et des catégories d'erreurs reconnues ; il n'imprime jamais les lignes brutes, adresses, valeurs de variables ou jetons. Un refus de lecture est déclaré comme tel et ne déclenche aucune demande d'élargissement de permission.
 
-L'exécution GitHub Actions `52751963026` a réussi et confirme la cause du refus de publication : migration Durable Object, première erreur reconnue ligne 66. Les bindings jeu/e-mail et identifiants Google restent absents de la production. Les 31 contrôles du transport e-mail et les 69 contrôles du diagnostic passent, ainsi que les suites serveur existantes, la compilation complète et le contrôle TypeScript strict.
+L'exécution GitHub Actions `52751963026` a réussi et confirme la cause du refus de publication : migration Durable Object, première erreur reconnue ligne 66. Les bindings jeu/e-mail et identifiants Google restent absents de la production. L'exécution complète `52751963000` a également réussi : dix suites serveur, dont 31 contrôles du transport e-mail, 69 contrôles du diagnostic et 244 contrôles du jeu, douze parcours navigateur, compilation, contrôle TypeScript strict, préparation Wrangler et alarmes réelles de trois minutes.
 
 ## Critères de fin
 
