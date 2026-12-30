@@ -17,11 +17,15 @@ Il ne faut pas déployer cette branche sur les routes de production pour contour
 - `CONUBIA_EMAIL_TEST_ONLY=true` : aucun envoi tant que la liste privée `CONUBIA_EMAIL_TEST_RECIPIENTS` n'est pas renseignée ; aucun destinataire extérieur à cette liste n'est admis. Cette liste se configure comme secret d'aperçu, jamais dans le dépôt.
 - Les clés et secrets de production ne sont pas copiés dans la configuration d'aperçu. Aucun secret Google ou Stripe réel n'est ajouté par cette préparation.
 
-L'activation de l'aperçu dans Cloudflare nécessite la mise à jour du modèle de builds hors production vers `npx wrangler preview --ignore-base-config`. Cloudflare indique que ce changement ne peut pas revenir à l'ancien modèle d'aperçus partageant les paramètres de production. Vérifier la configuration versionnée avant de confirmer l'activation.
+Le modèle de builds hors production a été mis à jour vers Worker Previews et la commande `npx wrangler preview --ignore-base-config`, après enregistrement de cette configuration dans la branche candidate. La branche de production reste `main` avec `npx wrangler deploy`. Cloudflare indique que ce changement de modèle d'aperçus ne peut pas revenir à l'ancien modèle partageant les paramètres de production.
+
+Les URL publiques d'aperçu restent désactivées. Le contrôle automatique d'approbation a refusé leur activation faute d'autorisation explicite, distincte de l'accord concernant les e-mails. Une demande de confirmation est en attente ; aucune autre méthode ne doit ouvrir cet accès en attendant. La création effective d'un aperçu et son déploiement restent à constater.
 
 ## E-mails : limite réelle constatée
 
-Le tableau de bord du compte Cloudflare affiche un forfait autorisant uniquement les destinataires vérifiés et aucun domaine d'envoi activé. La configuration DNS du sous-domaine d'envoi a été préparée ; sa validation reste distincte. Les envois aux adresses vérifiées sont indiqués gratuits dans le tableau de bord. Aucun changement de forfait n'est autorisé par cette recette.
+Le tableau de bord du compte Cloudflare affiche un forfait autorisant uniquement les destinataires vérifiés. Après confirmation explicite du fondateur, le domaine `conubia.laura-giova.be` a été activé : le tableau de bord confirme l'envoi activé et les DNS configurés. Les envois aux adresses vérifiées sont indiqués gratuits dans le tableau de bord. Aucun changement de forfait n'est autorisé par cette recette.
+
+Les deux destinataires de test autorisés ont été ajoutés dans le service : le destinataire personnel est indiqué vérifié ; celui de Conubia reste en attente du lien de vérification envoyé par Cloudflare. Les adresses ne sont pas publiées dans ce document. Il ne s'agit pas encore d'un e-mail envoyé par l'application Conubia, ni d'une preuve de réception de ses invitations.
 
 Cela permet de tester les deux boîtes autorisées après vérification, mais ne permet pas de lancer l'inscription de clients et invités arbitraires. Choisir ensuite un transport adapté et vérifier ses coûts avant toute ouverture commerciale.
 
@@ -30,6 +34,8 @@ La prise en charge par le prestataire n'est pas une preuve de réception. Le cod
 ## Diagnostic sans divulgation
 
 `scripts/conubia-launch-diagnostic.mjs` utilise uniquement des GET avec le jeton de déploiement déjà présent dans GitHub. Il ne modifie ni DNS, ni forfait, ni secrets, ni déploiement. Il publie la présence des bindings et des catégories d'erreurs reconnues ; il n'imprime jamais les lignes brutes, adresses, valeurs de variables ou jetons. Un refus de lecture est déclaré comme tel et ne déclenche aucune demande d'élargissement de permission.
+
+L'exécution GitHub Actions `52751963026` a réussi et confirme la cause du refus de publication : migration Durable Object, première erreur reconnue ligne 66. Les bindings jeu/e-mail et identifiants Google restent absents de la production. Les 31 contrôles du transport e-mail et les 69 contrôles du diagnostic passent, ainsi que les suites serveur existantes, la compilation complète et le contrôle TypeScript strict.
 
 ## Critères de fin
 
