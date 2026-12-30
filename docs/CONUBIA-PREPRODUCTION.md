@@ -45,6 +45,14 @@ La prise en charge par le prestataire n'est pas une preuve de réception. Le cod
 
 L'exécution GitHub Actions `52751963026` a réussi et confirme la cause du refus de publication : migration Durable Object, première erreur reconnue ligne 66. Les bindings jeu/e-mail et identifiants Google restent absents de la production. L'exécution complète `52751963000` a également réussi : dix suites serveur, dont 31 contrôles du transport e-mail, 69 contrôles du diagnostic et 244 contrôles du jeu, douze parcours navigateur, compilation, contrôle TypeScript strict, préparation Wrangler et alarmes réelles de trois minutes.
 
+## Contrôles sur l’aperçu corrigé
+
+Le build `ca17c715-15b9-492a-9ad3-29573bd75ead` a publié le commit `c47bda88` (version `4a2ffe48`). Le correctif musical a été vérifié dans l’interface hébergée : une variante acceptée n’affiche plus l’ancien résultat après remplacement de la saisie ; le nouvel artiste incorrect est refusé après vérification. La modification d’une variante de playlist est retrouvée après sauvegarde puis rechargement. L’accès DJ préparé précédemment apparaît en attente.
+
+Une partie de deux morceaux a été préparée côté propriétaire, la première manche lancée puis mise en pause ; cet état reste présent après rechargement. La manche attend son premier envoi. Aucun invité réel n’a répondu et aucun compte DJ distinct n’a encore accepté l’accès : ce contrôle ne prouve pas les fenêtres simultanées et les scores en conditions hébergées.
+
+Le contrôle complet GitHub Actions `52855279047` a réussi sur ce correctif : compilation, TypeScript strict, préparation Wrangler, dix suites serveur, treize parcours navigateur et alarmes natives de trois minutes réelles. Le second contrôle `52855286172` est également réussi. Ces contrôles sont isolés et ne remplacent pas les essais entre comptes réels dans l’aperçu.
+
 ## Critères de fin
 
 1. Aperçu effectivement créé ; contrôler la version, les trois espaces Durable Object isolés et le compartiment UE lié.

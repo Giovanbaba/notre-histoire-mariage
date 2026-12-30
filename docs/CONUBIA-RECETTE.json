@@ -21,11 +21,13 @@
         ]
       },
       "C": {
-        "status": "BLOCKED",
-        "evidence": []
+        "status": "PARTIAL",
+        "evidence": [
+          "Isolated hosted preview: real confirmation message received, explicit verification completed and account displays confirmed address."
+        ]
       },
       "blockers": [
-        "Transport et expéditeur e-mail absents en production ; aucun e-mail réel envoyé."
+        "Production transport remains unconfigured. Preview free plan permits only verified test destinations; unrestricted customer registration is not ready."
       ]
     },
     {
@@ -93,11 +95,13 @@
         ]
       },
       "C": {
-        "status": "BLOCKED",
-        "evidence": []
+        "status": "PARTIAL",
+        "evidence": [
+          "Isolated preview: verified owner created a fictional wedding; separate DJ invitation persists as pending."
+        ]
       },
       "blockers": [
-        "Préproduction R2 et validation de comptes réels requises."
+        "Real separate DJ and guest acceptance, role restrictions and physical-device tests still required."
       ]
     },
     {
@@ -137,11 +141,13 @@
         "evidence": []
       },
       "C": {
-        "status": "NOT_RUN",
-        "evidence": []
+        "status": "PARTIAL",
+        "evidence": [
+          "Isolated preview: playlist alias saved and restored after browser reload."
+        ]
       },
       "blockers": [
-        "Parcours complet du studio entre appareils réels à contrôler ; test API sur stockage simulé uniquement."
+        "Complete studio and cross-device persistence remain to verify; paper creations still local."
       ]
     },
     {
@@ -225,11 +231,14 @@
         "evidence": []
       },
       "C": {
-        "status": "NOT_RUN",
-        "evidence": []
+        "status": "PARTIAL",
+        "evidence": [
+          "Isolated preview: actual signup confirmation received in the authorized personal mailbox; owner account confirmed.",
+          "Attempted DJ invitation persisted a pending access but provider delivery failed; no DJ invitation receipt confirmed."
+        ]
       },
       "blockers": [
-        "Diagnostic production : aucun transport ni expéditeur configuré ; aucun envoi réel effectué."
+        "Second authorized destination awaiting Cloudflare verification. Invitation delivery and future customer transport/costs remain to validate."
       ]
     },
     {
@@ -378,11 +387,13 @@
         ]
       },
       "C": {
-        "status": "BLOCKED",
-        "evidence": []
+        "status": "PARTIAL",
+        "evidence": [
+          "Isolated preview: provided metadata loaded, alias saved across reload, expected artist variant accepted and different artist rejected."
+        ]
       },
       "blockers": [
-        "Playlist réelle, droits de partage et concordance des morceaux à vérifier. Le parcours manuel ne nécessite plus une application Spotify API."
+        "Dedicated real Spotify playlist, DJ sharing and metadata concordance remain unverified."
       ]
     },
     {
@@ -402,11 +413,13 @@
         ]
       },
       "C": {
-        "status": "BLOCKED",
-        "evidence": []
+        "status": "PARTIAL",
+        "evidence": [
+          "Isolated preview: owner host prepared two tracks, launched first round and paused; pause persisted after reload. This was the owner role, not a separate DJ login."
+        ]
       },
       "blockers": [
-        "Commandes d’animation implémentées et testées localement ; déploiement et appareils physiques à valider."
+        "Separate verified DJ account, accepted invitation and physical-device animation remain unverified."
       ]
     },
     {
@@ -428,11 +441,12 @@
       "C": {
         "status": "PARTIAL",
         "evidence": [
-          "tests/conubia-game-runtime.test.mjs: native workerd SQLite, real 180s alarm without accelerated clock, automatic delayed finalization, late edit denied; local only"
+          "tests/conubia-game-runtime.test.mjs: native workerd SQLite and real 180s alarm; local only.",
+          "Isolated preview migration deployed; owner prepared two tracks, launched first round and paused with persistence after reload. No real guest answer yet."
         ]
       },
       "blockers": [
-        "Nouvelle classe SQLite et migration à déployer/valider en préproduction ; vrais appareils et accès e-mail réels non validés."
+        "Real separate guest answers, overlapping windows, automatic scores and physical devices still unverified in hosted preview."
       ]
     },
     {
@@ -638,5 +652,16 @@
   "productionConfigEvidence": "GitHub Actions 52368264731 / configuration 161977465004: no mail transport/from, no Google credentials, no Worker Spotify client; WEDDING_BUCKET present",
   "candidateBuildEvidence": "GitHub Actions 52370577424: full build, Worker bundle, server suites and nine local-fixture browser flows PASS for f153f091e182620f5fd7b529e14a541774b2e9e5",
   "answerRulesUpdate": "2026-12-29: shared matcher, bounded typos, stale-rule reset, review invalidation, manual Spotify URL saved per wedding. See CONUBIA-HIT-KISS-REPONSES.md.",
-  "gameRulesUpdate": "2026-12-29: confirmed first/last names, individual/table mode, independent 180s windows, 1+1+2+perfect bonus, closure-only scoring, pause and deferred finish implemented in candidate."
+  "gameRulesUpdate": "2026-12-29: confirmed first/last names, individual/table mode, independent 180s windows, 1+1+2+perfect bonus, closure-only scoring, pause and deferred finish implemented in candidate.",
+  "lastHostedCheck": {
+    "date": "2026-12-30",
+    "commit": "c47bda883e7d24d358b317ad2dd4831e12809b26",
+    "environment": "isolated-worker-preview",
+    "salesReady": false,
+    "report": "docs/CONUBIA-PREPRODUCTION.md",
+    "isolatedValidationRuns": [
+      52855279047,
+      52855286172
+    ]
+  }
 }
