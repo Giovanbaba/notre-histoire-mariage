@@ -38,7 +38,7 @@ test.describe('Éclat — contrôle production', () => {
 
   test('une adresse mariage inconnue ne renvoie pas la vitrine Éclat', async ({ page }) => {
     await page.goto('/mariage/?slug=bot-inexistant');
-    await expect(page.getByText(/mariage introuvable|site indisponible|mariage n’est pas disponible/i)).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Ce mariage n’est pas disponible/i })).toBeVisible();
     await expect(page.getByRole('heading', { name: /Votre histoire/i })).toHaveCount(0);
   });
 });

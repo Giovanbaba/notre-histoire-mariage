@@ -9,7 +9,7 @@ const root=new URL('../',import.meta.url),temp=await mkdtemp(join(tmpdir(),'conu
 const original=JSON.parse(await readFile(new URL('public/conubia/legal/identite.json',root),'utf8'));
 const fixture={...original,status:'validated',contactEnabled:true,transactionalEmailReady:true,retentionAutomationReady:true,seller:{name:'Fixture',legalForm:'Test',address:'Adresse de test',enterpriseNumber:'TEST',vatStatus:'Test',email:'fixture@example.invalid',phone:'Test'}};
 const records=new Map();let sequence=0;
-const env={WEDDING_BUCKET:{get:async k=>records.has(k)?{json:async()=>JSON.parse(records.get(k).value),etag:records.get(k).etag}:null,put:async(k,v,o={})=>{const old=records.get(k);if(o.onlyIf?.etagDoesNotMatch==='*'&&old)return null;if(o.onlyIf?.etagMatches&&old?.etag!==o.onlyIf.etagMatches)return null;const item={value:v,etag:String(++sequence)};records.set(k,item);return item},delete:async k=>records.delete(k),list:async({prefix})=>({objects:[...records.keys()].filter(k=>k.startsWith(prefix)).map(key=>({key})),truncated:false})}};
+const sent=[];const env={CONUBIA_EMAIL_FROM:'fixture@example.invalid',CONUBIA_EMAIL:{send:async m=>{sent.push(m);return {messageId:'fixture'}}},WEDDING_BUCKET:{get:async k=>records.has(k)?{json:async()=>JSON.parse(records.get(k).value),etag:records.get(k).etag}:null,put:async(k,v,o={})=>{const old=records.get(k);if(o.onlyIf?.etagDoesNotMatch==='*'&&old)return null;if(o.onlyIf?.etagMatches&&old?.etag!==o.onlyIf.etagMatches)return null;const item={value:v,etag:String(++sequence)};records.set(k,item);return item},delete:async k=>records.delete(k),list:async({prefix})=>({objects:[...records.keys()].filter(k=>k.startsWith(prefix)).map(key=>({key})),truncated:false})}};
 async function build(name,fixtureIdentity=false){const output=join(temp,name+(fixtureIdentity?'-fixture':'')+'.mjs');await esbuild.build({entryPoints:[new URL('worker/'+name+'.ts',root).pathname],outfile:output,bundle:true,platform:'node',format:'esm',plugins:fixtureIdentity?[{name:'verified-test-identity',setup(b){b.onLoad({filter:/\/legal\/identite\.json$/},()=>({contents:JSON.stringify(fixture),loader:'json'}))}}]:[]});return import(pathToFileURL(output))}
 async function request(handler,path,{method='GET',body,cookie='',origin='https://test.invalid',ip='fixture',headers={}}={}){const url=new URL('https://test.invalid'+path),r=await handler(new Request(url,{method,headers:{Origin:origin,Cookie:cookie,'cf-connecting-ip':ip,'Content-Type':'application/json',...headers},body:body===undefined?undefined:JSON.stringify(body)}),env,url);return {status:r.status,body:await r.json(),cookie:r.headers.get('set-cookie')?.split(';')[0]}}
 try{
@@ -36,15 +36,17 @@ try{
  const register='/api/conubia/account/register',input={email:'account@example.invalid',password:'fixture-password-12'};
  assert.equal((await request(accounts.handleAccounts,register,{method:'POST',body:input})).status,400);
  assert.equal((await request(accounts.handleAccounts,register,{method:'POST',body:{...input,termsAccepted:true,legalVersion:'old'}})).status,400);
- const registered=await request(accounts.handleAccounts,register,{method:'POST',body:{...input,termsAccepted:true,legalVersion:original.version}});assert.equal(registered.status,200);
+ const registered=await request(accounts.handleAccounts,register,{method:'POST',body:{...input,termsAccepted:true,legalVersion:original.version}});assert.equal(registered.status,202);
+ const verification=new URL(sent.at(-1).text.match(/https:\/\/test\.invalid\/conubia\/compte\/[^\s]+/)[0]).hash.slice(7);
+ assert.equal((await request(accounts.handleAccounts,'/api/conubia/account/verify',{method:'POST',body:{token:verification}})).status,200);
  const userRecord=[...records.entries()].find(([k])=>k.startsWith('conubia-accounts/users/'));
  assert.equal(JSON.parse(userRecord[1].value).legal.termsVersion,original.version);
  assert.ok(JSON.parse(userRecord[1].value).legal.termsAcceptedAt);
  const planner=await build('conubia-planner');
- const event=await request(planner.handlePlanner,'/api/conubia/events',{method:'POST',body:{names:'Test & Demo',date:'2027-06-19'}});assert.equal(event.status,200);
+ const event=await request(planner.handlePlanner,'/api/conubia/events',{method:'POST',cookie:registered.cookie,body:{names:'Test & Demo',date:'2027-06-19'}});assert.equal(event.status,200);
  const responsePath='/api/conubia/events/'+event.body.id+'/responses';
  const response={id:crypto.randomUUID(),editToken:'a'.repeat(64),family:'Test',attending:'yes',people:[{name:'Personne test',kind:'adult',allergies:'arachides'}],consent:true,privacyVersion:original.version};
- const headers={Authorization:'Bearer '+event.body.guest};
+ const headers={Authorization:'Bearer '+event.body.guest,Cookie:registered.cookie};
  assert.equal((await request(planner.handlePlanner,responsePath,{method:'POST',headers,body:response})).status,400,'global response acknowledgement cannot authorize health data');
  response.people[0].healthConsent=true;response.people[0].healthConsentRole='self';
  assert.equal((await request(planner.handlePlanner,responsePath,{method:'POST',headers,body:response})).status,200);

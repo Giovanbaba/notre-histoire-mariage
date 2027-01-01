@@ -263,6 +263,9 @@ async function accountRequest(path, method = 'GET', body) {
  return result;
 }
 async function openAccount() {
+ const identity=await accountRequest('').catch(()=>null);
+ if(!identity?.emailVerified){location.assign('/conubia/compte/');return}
+
  openDialog('Votre compte Conubia', '<div class="dialog-body">Chargement…</div>');
  try {
   const account = await accountRequest('');

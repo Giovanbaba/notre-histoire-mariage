@@ -5,11 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "npm run build:conubia-answers && tsc -b && vite build",
     "start": "node server-wrapper.js",
     "preview": "vite preview",
     "test:e2e": "playwright test",
-    "test:e2e:report": "playwright show-report"
+    "test:e2e:report": "playwright show-report",
+    "test:conubia": "node tests/conubia-auth.test.mjs && node tests/conubia-spaces.test.mjs && node tests/conubia-legal.test.mjs && node tests/conubia-commerce.test.mjs && node tests/conubia-marketing.test.mjs && node tests/conubia-csv.test.mjs && node tests/conubia-answers.test.mjs && node tests/conubia-game.test.mjs && node tests/conubia-mail.test.mjs && node tests/conubia-launch-diagnostic.test.mjs",
+    "test:conubia:browser": "node tests/conubia-browser.mjs",
+    "build:conubia-answers": "node scripts/build-conubia-answers.mjs",
+    "test:conubia:runtime": "node tests/conubia-game-runtime.test.mjs",
+    "check:conubia-game": "tsc --noEmit --strict --skipLibCheck --target ES2022 --module ESNext --moduleResolution Bundler --resolveJsonModule --allowSyntheticDefaultImports --lib ES2023,WebWorker --types @cloudflare/workers-types worker/conubia-game-store.ts worker/conubia-game-room.ts worker/conubia-game.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.864.0",
@@ -24,7 +29,8 @@
     "qrcode": "^1.5.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "socket.io": "^4.8.1"
+    "socket.io": "^4.8.1",
+    "jose": "^6.3.1"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260826.1",
@@ -34,6 +40,8 @@
     "@vitejs/plugin-react": "^6.0.3",
     "typescript": "~5.8.3",
     "vite": "^8.1.5",
-    "wrangler": "^4.126.0"
+    "wrangler": "^4.177.0",
+    "esbuild": "^0.28.2",
+    "miniflare": "^4.20260730.0"
   }
 }
