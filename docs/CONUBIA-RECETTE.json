@@ -97,7 +97,8 @@
       "C": {
         "status": "PARTIAL",
         "evidence": [
-          "Isolated preview: verified owner created a fictional wedding; separate DJ invitation persists as pending."
+          "Isolated preview: verified owner created a fictional wedding; separate DJ invitation persists as pending.",
+          "2027-01-01: separate DJ invitation received according to founder; acceptance still pending."
         ]
       },
       "blockers": [
@@ -234,11 +235,11 @@
         "status": "PARTIAL",
         "evidence": [
           "Isolated preview: actual signup confirmation received in the authorized personal mailbox; owner account confirmed.",
-          "Attempted DJ invitation persisted a pending access but provider delivery failed; no DJ invitation receipt confirmed."
+          "2027-01-01: both approved destinations shown verified in Cloudflare. DJ invitation accepted by provider via owner UI; founder confirms receipt in Conubia mailbox."
         ]
       },
       "blockers": [
-        "Second authorized destination awaiting Cloudflare verification. Invitation delivery and future customer transport/costs remain to validate."
+        "Separate DJ account verification/acceptance and guest invitation delivery remain unverified. Free plan still restricts recipients; customer sending transport/costs remain unresolved."
       ]
     },
     {
@@ -654,14 +655,15 @@
   "answerRulesUpdate": "2026-12-29: shared matcher, bounded typos, stale-rule reset, review invalidation, manual Spotify URL saved per wedding. See CONUBIA-HIT-KISS-REPONSES.md.",
   "gameRulesUpdate": "2026-12-29: confirmed first/last names, individual/table mode, independent 180s windows, 1+1+2+perfect bonus, closure-only scoring, pause and deferred finish implemented in candidate.",
   "lastHostedCheck": {
-    "date": "2026-12-30",
-    "commit": "c47bda883e7d24d358b317ad2dd4831e12809b26",
+    "date": "2027-01-01",
+    "commit": "c9c54970b729e16bcc1f3b26c2d5b0e872d284d3",
     "environment": "isolated-worker-preview",
     "salesReady": false,
     "report": "docs/CONUBIA-PREPRODUCTION.md",
     "isolatedValidationRuns": [
       52855279047,
       52855286172
-    ]
+    ],
+    "mailCheck": "Both authorized destinations verified in Cloudflare; DJ invitation accepted by provider and receipt confirmed by founder. Separate DJ account acceptance not yet tested."
   }
 }

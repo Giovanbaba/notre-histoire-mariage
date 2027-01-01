@@ -1,6 +1,6 @@
 # Conubia — recette hébergée
 
-État du 30 décembre 2026. Les ventes restent fermées.
+État actualisé le 1er janvier 2027. Les ventes restent fermées.
 
 ## Cause du refus de publication
 
@@ -27,9 +27,9 @@ Après confirmation explicite du fondateur le 30 décembre, les URL publiques d'
 
 Le tableau de bord du compte Cloudflare affiche un forfait autorisant uniquement les destinataires vérifiés. Après confirmation explicite du fondateur, le domaine `conubia.laura-giova.be` a été activé : le tableau de bord confirme l'envoi activé et les DNS configurés. Les envois aux adresses vérifiées sont indiqués gratuits dans le tableau de bord. Aucun changement de forfait n'est autorisé par cette recette.
 
-Les deux destinataires de test autorisés ont été ajoutés dans le service : le destinataire personnel est indiqué vérifié ; celui de Conubia reste en attente du lien de vérification envoyé par Cloudflare. Les adresses ne sont pas publiées dans ce document. La réception du message de confirmation envoyé par l’application au destinataire personnel est désormais vérifiée. La boîte Conubia reste en attente de vérification dans le tableau de bord Cloudflare au dernier contrôle. L’essai d’invitation DJ vers cette boîte a enregistré un accès en attente, mais renvoyé un échec d’envoi ; aucune réception de cette invitation n’est confirmée.
+Les deux destinataires de test autorisés sont désormais indiqués « Vérifié » dans Cloudflare, contrôle direct du 1er janvier 2027. Le message de confirmation du compte personnel avait déjà été reçu et l’adresse du compte confirmée. Après vérification de la seconde destination, une nouvelle invitation DJ a été préparée depuis l’espace propriétaire de l’aperçu : l’interface confirme la prise en charge par le prestataire, puis le fondateur confirme la réception du message dans la boîte Conubia. L’accès reste en attente d’acceptation explicite par le compte destinataire. Les adresses et liens privés ne sont pas publiés dans ce document.
 
-Cela permet de tester les deux boîtes autorisées après vérification, mais ne permet pas de lancer l'inscription de clients et invités arbitraires. Choisir ensuite un transport adapté et vérifier ses coûts avant toute ouverture commerciale.
+Cela permet les essais entre les deux boîtes autorisées, mais ne permet pas de lancer l'inscription de clients et invités arbitraires. Choisir ensuite un transport adapté et vérifier ses coûts avant toute ouverture commerciale.
 
 La prise en charge par le prestataire n'est pas une preuve de réception. Le code exige désormais un identifiant de message natif ; une réponse vide ne produit plus de faux succès et le lien de confirmation correspondant est annulé. La vérification finale requiert l'e-mail effectivement reçu, son lien, l'adresse confirmée et l'accès au mariage.
 
